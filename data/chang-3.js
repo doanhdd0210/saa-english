@@ -16,7 +16,7 @@ export default [
         "Linux, NFS → Amazon EFS. Windows, SMB → FSx for Windows File Server. Tính toán hiệu năng cao → FSx for Lustre.", ["shared"]],
       ["shared", "/ʃerd/", "tính từ", "dùng chung",
         "All instances must write to the same **shared** folder.", "Mọi máy phải ghi vào cùng một thư mục dùng chung.",
-        "Nhiều máy ở nhiều AZ cùng đọc ghi → EFS. Một ổ EBS chỉ nằm trong một AZ.", ["file system"]],
+        "Nhiều máy ở nhiều AZ cùng đọc ghi → EFS. Ổ EBS thường chỉ gắn cho một máy.", ["file system"]],
       ["durable", "/ˈdʊrəbəl/", "tính từ", "bền, gần như không mất dữ liệu",
         "The company needs **durable** storage for its backups.", "Công ty cần chỗ lưu thật bền cho các bản sao lưu.",
         "Durability = không mất dữ liệu (S3 có 11 số 9). Availability = lúc nào cũng mở được. Hai chuyện khác nhau.", ["persistent"]],
@@ -33,7 +33,7 @@ export default [
         "The application writes **temporary** files that can be lost.", "Ứng dụng ghi các file tạm, mất cũng không sao.",
         "File tạm, cần nhanh nhất, mất được → instance store. “Temporary credentials” → IAM role."],
       ["persistent", "/pərˈsɪstənt/", "tính từ", "lưu lâu dài, tắt máy vẫn còn",
-        "The data must be **persistent** after the instance stops.", "Dữ liệu phải còn nguyên sau khi máy tắt.",
+        "The application needs **persistent** storage for customer orders.", "Ứng dụng cần chỗ lưu lâu dài cho đơn hàng của khách.",
         "→ EBS, EFS, S3. Loại instance store vì tắt máy là mất.", ["durable"]],
     ],
     q: {
@@ -46,13 +46,13 @@ export default [
         ["Create an Amazon EFS file system and mount it on all instances.", "Tạo một file system Amazon EFS rồi gắn vào mọi máy.", "EFS cho nhiều máy Linux ở nhiều AZ dùng chung một bộ file."],
       ],
       wrong: [
-        ["Create one Amazon EBS volume and attach it to all instances.", "Tạo một ổ Amazon EBS rồi gắn vào mọi máy.", "Ổ EBS chỉ nằm trong một AZ, máy ở AZ khác không gắn được."],
+        ["Create one Amazon EBS volume and attach it to all instances.", "Tạo một ổ Amazon EBS rồi gắn vào mọi máy.", "Ổ EBS không dùng chung cho các máy ở nhiều AZ được."],
         ["Use an instance store on each instance.", "Dùng instance store trên từng máy.", "Mỗi máy một ổ riêng, không chung file, và tắt máy là mất."],
         ["Store the files in S3 Glacier Deep Archive.", "Lưu file trong S3 Glacier Deep Archive.", "Kho cất lâu dài, lấy ra phải chờ nhiều giờ."],
       ],
       keys: [
         ["Linux", "→ EFS (nếu là Windows thì FSx)"],
-        ["three Availability Zones", "→ loại EBS vì ổ EBS chỉ nằm trong một AZ"],
+        ["three Availability Zones", "→ loại EBS vì các máy ở nhiều AZ không dùng chung một ổ được"],
         ["the same files at the same time", "dùng chung → file system"],
       ],
     },

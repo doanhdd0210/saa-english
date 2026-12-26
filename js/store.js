@@ -1,39 +1,47 @@
 // Tiến độ học, lưu trong trình duyệt (localStorage).
-import { WORDS, LESSONS, wordById, lessonByN } from "./data.js";
+import { WORDS, LESSONS, SERVICES, TABLES, WEEKS, wordById, lessonByN, serviceById, tableById } from "./data.js";
+import { QUESTIONS, questionById } from "./bank.js";
 
 const KEY = "saa-english";
 
 // Nhớ thêm một lần thì chờ lâu hơn rồi mới ôn lại (tính bằng ngày). Quên thì quay về đầu.
 const GAPS = [1, 3, 7, 14, 30, 60];
 
+// Dấu tích của một tuần là các bit: 0 video, 1 tự làm (tuần ôn thì 0 đến 3 là từng việc), 4 xong cả tuần.
+export const VIDEO = 0;
+export const LAB = 1;
+export const DONE = 4;
+
 const pad = (n) => String(n).padStart(2, "0");
 const dayNo = (iso) => Date.parse(iso) / 864e5;
 const fromDayNo = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
-const plusDays = (iso, n) => fromDayNo(dayNo(iso) + n);
+export const plusDays = (iso, n) => fromDayNo(dayNo(iso) + n);
+export const daysBetween = (from, to) => dayNo(to) - dayNo(from);
 export const isoDay = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 const isDay = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(dayNo(s));
 const isCount = (n) => Number.isInteger(n) && n >= 0;
+const isBool = (v) => typeof v === "boolean";
 
-// Chỉ giữ lại những gì đúng dạng, để dữ liệu hỏng không làm sập trang.
-// words: { mã từ: { b: đang chờ bao lâu (vị trí trong GAPS), m: số lần quên, s: ngày chấm gần nhất } }
-// run: chuỗi ngày học liền nhau gần nhất
-function clean(raw) {
-  const out = { words: {}, lessons: {}, exams: {}, run: null, draft: null };
-  if (!raw || typeof raw !== "object") return out;
-  for (const [id, w] of Object.entries(raw.words ?? {})) {
-    if (wordById.has(id) && isCount(w?.b) && w.b < GAPS.length && isCount(w.m) && isDay(w.s)) out.words[id] = { b: w.b, m: w.m, s: w.s };
-  }
-  for (const [n, l] of Object.entries(raw.lessons ?? {})) {
-    if (lessonByN.has(Number(n)) && isDay(l?.on) && isCount(l.score)) out.lessons[n] = { on: l.on, score: l.score };
-  }
-  for (const [n, ok] of Object.entries(raw.exams ?? {})) {
-    if (lessonByN.has(Number(n)) && typeof ok === "boolean") out.exams[n] = ok;
-  }
-  if (isDay(raw.run?.from) && isDay(raw.run.to) && raw.run.from <= raw.run.to) out.run = { from: raw.run.from, to: raw.run.to };
-  if (isDraft(raw.draft)) out.draft = raw.draft;
-  return out;
-}
+/* ---------- Đọc lại dữ liệu đã lưu ----------
+   Chỉ giữ những gì đúng dạng, để dữ liệu hỏng không làm sập trang.
+   words, svc: { mã: { b: đang chờ bao lâu (vị trí trong GAPS), m: số lần quên, s: ngày chấm gần nhất } }
+   exams, cmp, quiz: { mã: lần gần nhất có đúng không }
+   mocks: các lần thi thử, k là f (đề 65 câu), s (đề ngắn) hoặc o (đề ngoài), r và n là số câu đúng và số câu theo mảng
+   plan: { start: ngày bắt đầu, t: { tuần: các bit đã tích } }
+   run: chuỗi ngày học liền nhau gần nhất
+   live, last: bài thi đang làm và bài vừa nộp */
+
+const isCard = (c) => isCount(c?.b) && c.b < GAPS.length && isCount(c.m) && isDay(c.s);
+const isFour = (a) => Array.isArray(a) && a.length === 4 && a.every((n) => isCount(n) && n < 36);
+const isMock = (m) => isDay(m?.on) && (m.k === "o"
+  ? isCount(m.pct) && m.pct <= 100
+  : ["f", "s"].includes(m.k) && isFour(m.r) && isFour(m.n) && m.r.every((r, i) => r <= m.n[i]) && m.n.some(Boolean) && isCount(m.min));
+
+const isPaper = (p) => Boolean(p?.picks) && ["f", "s"].includes(p.k) && isCount(p.seed)
+  && Array.isArray(p.ids) && p.ids.length > 0 && p.ids.every((id) => questionById.has(id))
+  && Object.values(p.picks).every((at) => Array.isArray(at) && at.every(isCount));
+const isLive = (p) => isPaper(p) && Array.isArray(p.flags) && isCount(p.i) && p.i < p.ids.length && p.left > 0 && p.left <= p.total;
 
 // Bài đang học dở: { n: buổi, stage: phần, i: vị trí, queue: các câu, first: kết quả lần đầu }
 function isDraft(d) {
@@ -41,6 +49,30 @@ function isDraft(d) {
   if (d.stage === "cards") return d.i < lessonByN.get(d.n).words.length;
   if (!Array.isArray(d.queue) || !d.queue.every((q) => wordById.has(q?.id)) || !d.first) return false;
   return d.stage === "exam" || (d.stage === "quiz" && d.i < d.queue.length);
+}
+
+function clean(raw) {
+  const from = raw && typeof raw === "object" ? raw : {};
+  const keep = (key, has, ok) => Object.fromEntries(Object.entries(from[key] ?? {}).filter(([id, v]) => has(id) && ok(v)));
+  const isLesson = (n) => lessonByN.has(Number(n));
+  const { run, plan } = from;
+  return {
+    words: keep("words", (id) => wordById.has(id), isCard),
+    svc: keep("svc", (id) => serviceById.has(id), isCard),
+    lessons: keep("lessons", isLesson, (l) => isDay(l?.on) && isCount(l.score)),
+    exams: keep("exams", isLesson, isBool),
+    cmp: keep("cmp", (id) => tableById.has(id), isBool),
+    quiz: keep("quiz", (id) => questionById.has(id), isBool),
+    mocks: Array.isArray(from.mocks) ? from.mocks.filter(isMock) : [],
+    plan: {
+      start: isDay(plan?.start) ? plan.start : null,
+      t: Object.fromEntries(Object.entries(plan?.t ?? {}).filter(([n, bits]) => WEEKS[n - 1] && isCount(bits) && bits < 32)),
+    },
+    run: isDay(run?.from) && isDay(run.to) && run.from <= run.to ? run : null,
+    draft: isDraft(from.draft) ? from.draft : null,
+    live: isLive(from.live) ? from.live : null,
+    last: isPaper(from.last) && isMock(from.last) ? from.last : null,
+  };
 }
 
 function load() {
@@ -61,26 +93,14 @@ function save() {
   }
 }
 
-const dueOn = (w) => plusDays(w.s, GAPS[w.b]);
+// Mở trang ở hai tab: tab kia vừa lưu thì tab này lấy theo, để không ghi đè mất.
+globalThis.addEventListener?.("storage", (e) => {
+  if (e.key === KEY) Object.assign(state, load());
+});
 
-export const knows = (id) => id in state.words;
-export const learnedCount = () => Object.keys(state.words).length;
-export const oftenMissed = (id) => (state.words[id]?.m ?? 0) >= 2;
-export const lessonState = (n) => state.lessons[n];
-export const examState = (n) => state.exams[n];
-export const nextLesson = () => LESSONS.map((l) => l.n).find((n) => !state.lessons[n]);
-export const lessonsDoneOn = (day) => LESSONS.map((l) => l.n).filter((n) => state.lessons[n]?.on === day);
-export const dueIds = (day = isoDay()) =>
-  Object.keys(state.words)
-    .filter((id) => dueOn(state.words[id]) <= day)
-    .sort((a, b) => dueOn(state.words[a]).localeCompare(dueOn(state.words[b])));
+export const isNew = () => !state.plan.start && !state.draft && [state.words, state.svc, state.quiz, state.plan.t].every((part) => !Object.keys(part).length);
 
-export const anyDraft = () => state.draft;
-export const draftOf = (n) => (state.draft?.n === n ? state.draft : null);
-export function saveDraft(draft) {
-  state.draft = draft;
-  save();
-}
+/* ---------- Ngày học ---------- */
 
 // Nối hai chuỗi ngày nếu chúng liền nhau, không thì lấy chuỗi mới hơn.
 function joinRuns(a, b) {
@@ -93,28 +113,61 @@ const markDay = (day) => { state.run = joinRuns(state.run, { from: day, to: day 
 
 export function streak(day = isoDay()) {
   const { run } = state;
-  return run && run.to >= plusDays(day, -1) ? dayNo(run.to) - dayNo(run.from) + 1 : 0;
+  return run && run.to >= plusDays(day, -1) ? daysBetween(run.from, run.to) + 1 : 0;
 }
 
-// first: { mã từ: lần trả lời đầu tiên có đúng không }
-export function finishLesson(n, first, day = isoDay()) {
-  for (const { id } of lessonByN.get(n).words) {
-    const old = state.words[id];
+/* ---------- Thẻ từ và thẻ dịch vụ ---------- */
+
+const dueOn = (c) => plusDays(c.s, GAPS[c.b]);
+
+export const knows = (id) => id in state.words;
+export const knowsService = (id) => id in state.svc;
+export const oftenMissed = (id) => (state.words[id]?.m ?? 0) >= 2;
+
+// Thẻ tới hạn ôn, tới hạn trước đứng trước: [{ deck: "words" hoặc "svc", id }]
+export const dueCards = (day = isoDay()) =>
+  ["words", "svc"]
+    .flatMap((deck) => Object.entries(state[deck]).map(([id, c]) => ({ deck, id, on: dueOn(c) })))
+    .filter((c) => c.on <= day)
+    .sort((a, b) => a.on.localeCompare(b.on));
+
+// first: { mã thẻ: lần trả lời đầu tiên có đúng không }
+export function learn(deck, ids, first, day = isoDay()) {
+  for (const id of ids) {
+    const old = state[deck][id];
     const ok = first[id] !== false;
     if (old && ok) continue; // học lại mà vẫn nhớ thì giữ nguyên lịch ôn
-    state.words[id] = { b: 0, m: (old?.m ?? 0) + (ok ? 0 : 1), s: day };
+    state[deck][id] = { b: 0, m: (old?.m ?? 0) + (ok ? 0 : 1), s: day };
   }
-  state.lessons[n] = { on: day, score: Object.values(first).filter(Boolean).length };
-  state.draft = null;
   markDay(day);
   save();
 }
 
-export function grade(id, ok, day = isoDay()) {
-  const w = state.words[id];
-  state.words[id] = { b: ok ? Math.min(w.b + 1, GAPS.length - 1) : 0, m: w.m + (ok ? 0 : 1), s: day };
+export function grade(deck, id, ok, day = isoDay()) {
+  const c = state[deck][id];
+  state[deck][id] = { b: ok ? Math.min(c.b + 1, GAPS.length - 1) : 0, m: c.m + (ok ? 0 : 1), s: day };
   markDay(day);
   save();
+}
+
+/* ---------- Buổi học tiếng Anh ---------- */
+
+export const lessonState = (n) => state.lessons[n];
+export const examState = (n) => state.exams[n];
+export const nextLesson = () => LESSONS.map((l) => l.n).find((n) => !state.lessons[n]);
+export const lessonsDoneOn = (day) => LESSONS.map((l) => l.n).filter((n) => state.lessons[n]?.on === day);
+
+export const anyDraft = () => state.draft;
+export const draftOf = (n) => (state.draft?.n === n ? state.draft : null);
+export function saveDraft(draft) {
+  state.draft = draft;
+  save();
+}
+
+export function finishLesson(n, first, day = isoDay()) {
+  state.lessons[n] = { on: day, score: Object.values(first).filter(Boolean).length };
+  state.draft = null;
+  learn("words", lessonByN.get(n).words.map((w) => w.id), first, day);
 }
 
 export function setExam(n, ok) {
@@ -122,26 +175,114 @@ export function setExam(n, ok) {
   save();
 }
 
-/* ---------- Mã mang tiến độ sang máy khác ----------
-   Chỉ gồm chữ, số và dấu chấm để gửi qua tin nhắn không bị hỏng:
-   SAA1.<từ>.<buổi>.<câu đọc đề>.<chuỗi ngày>, theo đúng thứ tự trong dữ liệu, mục chưa có ghi là z. */
+/* ---------- Bảng so sánh, câu luyện, thi thử ---------- */
 
-const packDay = (iso) => dayNo(iso).toString(36).padStart(3, "0");
-const unpackDay = (s) => fromDayNo(parseInt(s, 36));
+export const tableState = (id) => state.cmp[id];
+export function setTable(id, ok, day = isoDay()) {
+  state.cmp[id] = ok;
+  markDay(day);
+  save();
+}
+
+export const quizState = (id) => state.quiz[id];
+export function setQuiz(id, ok, day = isoDay()) {
+  state.quiz[id] = ok;
+  markDay(day);
+  save();
+}
+
+// Những câu lần gần nhất làm sai, có thể chỉ lấy một mảng.
+export const wrongIds = (domain) => QUESTIONS.filter((q) => state.quiz[q.id] === false && (!domain || q.d === domain)).map((q) => q.id);
+
+export const mocks = () => state.mocks;
+const sortMocks = () => state.mocks.sort((a, b) => a.on.localeCompare(b.on));
+export function addMock(mock) {
+  state.mocks.push(mock);
+  sortMocks();
+  save();
+}
+export function removeMock(mock) {
+  state.mocks = state.mocks.filter((m) => m !== mock);
+  save();
+}
+
+export const livePaper = () => state.live;
+export function saveLive(paper) {
+  state.live = paper;
+  save();
+}
+
+// marks: { mã câu: đúng hay sai }
+export const lastPaper = () => state.last;
+export function finishPaper(paper, mock, marks) {
+  state.last = { ...mock, ids: paper.ids, picks: paper.picks, seed: paper.seed, left: paper.left };
+  state.live = null;
+  Object.assign(state.quiz, marks);
+  markDay(mock.on);
+  addMock(mock);
+}
+
+/* ---------- Lộ trình ---------- */
+
+export const planStart = () => state.plan.start;
+export function setPlanStart(day) {
+  state.plan.start = day;
+  save();
+}
+
+export const ticked = (week, bit) => Boolean((state.plan.t[week] ?? 0) & (1 << bit));
+export function toggleTick(week, bit) {
+  state.plan.t[week] = (state.plan.t[week] ?? 0) ^ (1 << bit);
+  save();
+}
+
+/* ---------- Mã mang tiến độ sang máy khác ----------
+   Chỉ gồm chữ, số và dấu chấm để gửi qua tin nhắn không bị hỏng. Các phần cách nhau bằng dấu chấm:
+   SAA2, từ, buổi, câu đọc đề, chuỗi ngày, thẻ dịch vụ, bảng so sánh, câu luyện, thi thử, lộ trình, số kiểm tra.
+   Trong mỗi phần các mục đứng đúng thứ tự của dữ liệu, mục chưa có ghi là z.
+   Mã cũ SAA1 chỉ có bốn phần đầu và không có số kiểm tra. */
+
+const b36 = (n, size = 1) => n.toString(36).padStart(size, "0");
+const un36 = (s) => parseInt(s, 36);
+const packDay = (iso) => b36(dayNo(iso), 3);
+const unpackDay = (s) => fromDayNo(un36(s));
+
+// Bỏ các mục chưa có ở cuối cho mã ngắn lại. Phải bỏ theo mục, vì một ngày cũng có thể kết thúc bằng z.
+function packList(list, one) {
+  const items = list.map((x) => one(x) ?? "z");
+  while (items.at(-1) === "z") items.pop();
+  return items.join("");
+}
+const packCards = (list, deck) => packList(list, ({ id }) => {
+  const c = state[deck][id];
+  return c && `${c.b}${b36(Math.min(c.m, 34))}${packDay(c.s)}`;
+});
+const packFlags = (ids, flags) => packList(ids, (id) => (id in flags ? Number(flags[id]) : null));
+const packMock = (m) => {
+  const marks = m.k === "o" ? "00000000" : [...m.r, ...m.n].map((n) => b36(n)).join("");
+  return m.k + packDay(m.on) + marks + b36(m.k === "o" ? m.pct : Math.min(m.min, 999), 2);
+};
+
+const lessonIds = LESSONS.map((l) => l.n);
+const tableIds = TABLES.map((t) => t.id);
+const quizIds = QUESTIONS.map((q) => q.id);
+const checksum = (text) => b36([...text].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 1296, 7), 2);
 
 export function exportCode() {
-  const pack = (list, one) => list.map((x) => one(x) ?? "z").join("").replace(/z+$/, "");
-  const words = pack(WORDS, ({ id }) => {
-    const w = state.words[id];
-    return w && `${w.b}${Math.min(w.m, 34).toString(36)}${packDay(w.s)}`;
-  });
-  const lessons = pack(LESSONS, ({ n }) => {
-    const l = state.lessons[n];
-    return l && `${l.score.toString(36)}${packDay(l.on)}`;
-  });
-  const exams = pack(LESSONS, ({ n }) => (n in state.exams ? Number(state.exams[n]) : null));
-  const run = state.run ? packDay(state.run.from) + packDay(state.run.to) : "z";
-  return `SAA1.${words}.${lessons}.${exams}.${run}`;
+  const { lessons, run, plan } = state;
+  const body = [
+    "SAA2",
+    packCards(WORDS, "words"),
+    packList(lessonIds, (n) => lessons[n] && b36(lessons[n].score) + packDay(lessons[n].on)),
+    packFlags(lessonIds, state.exams),
+    run ? packDay(run.from) + packDay(run.to) : "z",
+    packCards(SERVICES, "svc"),
+    packFlags(tableIds, state.cmp),
+    packFlags(quizIds, state.quiz),
+    state.mocks.map(packMock).join(""),
+    (plan.start ? packDay(plan.start) : "zzz") + WEEKS.map((_, i) => b36(plan.t[i + 1] ?? 0)).join(""),
+  ].join(".");
+  return `${body}.${checksum(body)}`;
 }
 
 // Cắt chuỗi thành từng mục dài size ký tự. Trả về null nếu chuỗi bị cụt.
@@ -156,29 +297,71 @@ function cut(text, size, ids) {
   return at === text.length ? out : null;
 }
 
-// Gộp chứ không ghi đè: từ nào máy nào chấm gần đây hơn thì lấy theo máy đó.
-export function importCode(code) {
-  const part = code.replace(/\s+/g, "").match(/^SAA1\.([0-9a-z]*)\.([0-9a-z]*)\.([01z]*)\.(z|[0-9a-z]{6})$/);
-  if (!part) return null;
-  const words = cut(part[1], 5, WORDS.map((w) => w.id));
-  const lessons = cut(part[2], 4, LESSONS.map((l) => l.n));
-  const exams = cut(part[3], 1, LESSONS.map((l) => l.n));
-  if (!words || !lessons || !exams) return null;
-  const other = clean({
-    words: Object.fromEntries(words.map(([id, t]) => [id, { b: parseInt(t[0], 36), m: parseInt(t[1], 36), s: unpackDay(t.slice(2)) }])),
-    lessons: Object.fromEntries(lessons.map(([n, t]) => [n, { score: parseInt(t[0], 36), on: unpackDay(t.slice(1)) }])),
-    exams: Object.fromEntries(exams.map(([n, t]) => [n, t === "1"])),
-    run: part[4] === "z" ? null : { from: unpackDay(part[4].slice(0, 3)), to: unpackDay(part[4].slice(3)) },
+const readCard = (t) => ({ b: un36(t[0]), m: un36(t[1]), s: unpackDay(t.slice(2)) });
+function readMock(t) {
+  const on = unpackDay(t.slice(1, 4));
+  const last = un36(t.slice(12));
+  if (t[0] === "o") return { k: "o", on, pct: last };
+  const four = (from) => [...t.slice(from, from + 4)].map(un36);
+  return { k: t[0], on, r: four(4), n: four(8), min: last };
+}
+
+function readCode(code) {
+  const text = code.replace(/\s+/g, "");
+  if (!/^SAA[12](\.[0-9a-z]*)+$/.test(text)) return null;
+  const parts = text.split(".");
+  if (parts[0] === "SAA1" && parts.length !== 5) return null;
+  if (parts[0] === "SAA2" && (parts.length !== 11 || parts.pop() !== checksum(text.slice(0, -3)))) return null;
+  const [, words, lessons, exams, run, svc = "", cmp = "", quiz = "", mocks = "", plan = "zzz"] = parts;
+  if (!/^(z|.{6})$/.test(run) || mocks.length % 14 || plan.length < 3) return null;
+  const lists = {
+    words: cut(words, 5, WORDS.map((w) => w.id)),
+    svc: cut(svc, 5, SERVICES.map((s) => s.id)),
+    lessons: cut(lessons, 4, lessonIds),
+    exams: cut(exams, 1, lessonIds),
+    cmp: cut(cmp, 1, tableIds),
+    quiz: cut(quiz, 1, quizIds),
+  };
+  if (Object.values(lists).includes(null)) return null;
+  const read = (key, one) => Object.fromEntries(lists[key].map(([id, t]) => [id, one(t)]));
+  const readFlag = (t) => t === "1";
+  return clean({
+    words: read("words", readCard),
+    svc: read("svc", readCard),
+    lessons: read("lessons", (t) => ({ score: un36(t[0]), on: unpackDay(t.slice(1)) })),
+    exams: read("exams", readFlag),
+    cmp: read("cmp", readFlag),
+    quiz: read("quiz", readFlag),
+    mocks: (mocks.match(/.{14}/g) ?? []).map(readMock),
+    run: run === "z" ? null : { from: unpackDay(run.slice(0, 3)), to: unpackDay(run.slice(3)) },
+    plan: {
+      start: plan.startsWith("zzz") ? null : unpackDay(plan.slice(0, 3)),
+      t: Object.fromEntries([...plan.slice(3)].map((c, i) => [i + 1, un36(c)])),
+    },
   });
-  for (const [id, w] of Object.entries(other.words)) {
-    const mine = state.words[id];
-    if (!mine || w.s > mine.s || (w.s === mine.s && w.b > mine.b)) state.words[id] = w;
+}
+
+// Gộp chứ không xoá phần đang có. Thẻ nào máy nào chấm gần đây hơn thì lấy theo máy đó.
+// Những thứ không ghi ngày thì lấy theo mã, vì người học đang chủ động mang tiến độ từ máy kia sang.
+export function importCode(code) {
+  const other = readCode(code);
+  if (!other) return null;
+  for (const deck of ["words", "svc"]) {
+    for (const [id, c] of Object.entries(other[deck])) {
+      const mine = state[deck][id];
+      if (!mine || c.s > mine.s || (c.s === mine.s && c.b > mine.b)) state[deck][id] = c;
+    }
   }
   for (const [n, l] of Object.entries(other.lessons)) {
     if (!state.lessons[n] || l.on > state.lessons[n].on) state.lessons[n] = l;
   }
-  state.exams = { ...other.exams, ...state.exams };
+  for (const key of ["exams", "cmp", "quiz"]) Object.assign(state[key], other[key]);
+  const seen = new Set(state.mocks.map(packMock));
+  state.mocks.push(...other.mocks.filter((m) => !seen.has(packMock(m))));
+  sortMocks();
+  state.plan.start = other.plan.start ?? state.plan.start;
+  for (const [n, bits] of Object.entries(other.plan.t)) state.plan.t[n] = (state.plan.t[n] ?? 0) | bits;
   state.run = joinRuns(state.run, other.run);
   save();
-  return { words: Object.keys(other.words).length, lessons: Object.keys(other.lessons).length };
+  return { words: Object.keys(other.words).length, services: Object.keys(other.svc).length, questions: Object.keys(other.quiz).length };
 }

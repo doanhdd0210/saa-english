@@ -1,10 +1,17 @@
 # SAA English
 
-300 từ và cụm từ tiếng Anh hay gặp trong đề AWS Solutions Architect Associate (SAA-C03), chia thành 30 buổi. Mỗi buổi có 10 từ, 10 câu làm thử và 1 câu tập đọc đề.
+Trang tự học thi AWS Solutions Architect Associate (SAA-C03) bằng tiếng Việt, dành cho người mới bắt đầu và còn yếu tiếng Anh.
 
 Mở để học: https://doanhdd0210.github.io/saa-english/
 
-Câu hỏi và ví dụ do trang này tự soạn, không phải đề thi thật.
+Trên trang có:
+
+- Lộ trình 26 tuần: mỗi tuần xem gì, tự làm gì trên AWS, làm xong phải xoá gì để khỏi tốn tiền.
+- 35 buổi tiếng Anh, 350 từ hay gặp trong đề, mỗi buổi kèm một câu tập đọc đề.
+- 118 thẻ dịch vụ và 31 bảng so sánh những thứ hay nhầm.
+- 76 câu luyện theo tuần, một đề thi thử 65 câu có bấm giờ, sổ câu sai.
+
+Câu hỏi và ví dụ do trang này tự soạn, không phải đề thi thật. Trang không thuộc Amazon Web Services.
 
 ## Chạy trên máy
 
@@ -16,9 +23,15 @@ python3 -m http.server 4620
 
 Rồi mở http://localhost:4620.
 
+## Ba điều cần nhớ khi sửa dữ liệu
+
+1. Mã chép tiến độ sang máy khác đi theo thứ tự trong dữ liệu. Vì vậy từ, dịch vụ, bảng so sánh và câu hỏi mới phải thêm vào cuối, đừng chèn giữa, đừng đổi chỗ, đừng xoá.
+2. Đổi bất kỳ file nào thì tăng số ở `CACHE` trong `sw.js`. Thêm file mới thì ghi thêm vào `FILES`, không thì mất mạng sẽ không mở được.
+3. File dữ liệu mới phải được nối vào `js/data.js` hoặc `js/bank.js`.
+
 ## Cách ghi dữ liệu
 
-Mỗi file `data/chang-*.js` là một danh sách buổi học:
+### Buổi tiếng Anh: `data/chang-*.js`
 
 ```js
 {
@@ -47,4 +60,38 @@ Mỗi file `data/chang-*.js` là một danh sách buổi học:
 }
 ```
 
-Đổi file trong trang thì tăng số ở `CACHE` trong `sw.js`.
+### Câu luyện và đề thi thử: `data/luyen-*.js`, `data/de-thu-*.js`
+
+Giống phần `q` ở trên, thêm ba mục ở đầu:
+
+```js
+{
+  id: "6a",   // mã riêng, không trùng và không đổi về sau
+  w: 6,       // tuần học liên quan
+  d: 1,       // mảng trong đề: 1 bảo mật, 2 chịu lỗi, 3 hiệu năng, 4 chi phí
+  lines: [], ask: [], right: [], wrong: [], keys: [],
+}
+```
+
+### Dịch vụ: `data/dich-vu.js`
+
+```js
+["efs", "Amazon EFS", "luu-tru", 7, 1, "Là gì", "Câu kiểu đề thi.", "Bản dịch.", "Cách nhớ."]
+// mã, tên, nhóm, tuần, mức (1 phải nắm chắc, 2 hiểu dùng để làm gì, 3 nhận mặt là đủ), rồi bốn phần chữ
+```
+
+`NEAR` ở đầu file ghi những dịch vụ cũng làm được phần nào cùng một việc, để không đem chúng làm đáp án nhiễu cho nhau.
+
+### Bảng so sánh: `data/so-sanh.js`
+
+```js
+["elb", 3, "ALB, NLB hay GWLB", "Câu chốt để phân biệt.", [
+  ["Application Load Balancer", "Dùng khi nào.", "Câu kiểu đề thi.", "Bản dịch."],
+]]
+```
+
+Trong một bảng, mỗi câu kiểu đề thi chỉ được hợp với đúng một dòng.
+
+### Lộ trình: `data/lo-trinh.js`
+
+Đầu file có ghi từng mục nghĩa là gì. Dấu đã làm được lưu theo số tuần, nên đừng đổi chỗ các tuần.

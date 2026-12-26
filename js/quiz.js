@@ -1,11 +1,20 @@
-// Tạo câu hỏi từ 10 từ của một buổi.
-export function shuffle(list) {
+// Trộn thứ tự, và tạo câu hỏi từ 10 từ của một buổi.
+export function shuffle(list, random = Math.random) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+// Cùng một số thì ra cùng một dãy, để mở lại bài thi vẫn thấy đáp án đứng đúng chỗ cũ.
+export function seeded(seed) {
+  let x = (seed % 2147483646) + 1;
+  return () => {
+    x = (x * 48271) % 2147483647;
+    return (x - 1) / 2147483646;
+  };
 }
 
 // Nghĩa rút gọn để làm đáp án: bỏ phần trong ngoặc vì hay chứa luôn tên viết tắt.

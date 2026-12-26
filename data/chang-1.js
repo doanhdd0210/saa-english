@@ -243,7 +243,7 @@ export default [
         "Mức sàn: hơn thì được, kém thì không. Khác với LEAST viết hoa (ít ... nhất)."],
       ["up to", "/ˈʌp tuː/", "cụm từ", "lên tới, tối đa",
         "Each job can take **up to** 2 hours.", "Mỗi lượt xử lý có thể kéo dài tới 2 giờ.",
-        "Mức trần. “Up to 2 hours” → loại Lambda vì Lambda chạy tối đa 15 phút.", ["no more than"]],
+        "Mức trần. “Up to 2 hours” → loại Lambda vì Lambda chạy tối đa 30 phút.", ["no more than"]],
       ["no more than", "/noʊ ˈmɔːr ðæn/", "cụm từ", "không quá",
         "The company can lose **no more than** 5 minutes of data.", "Công ty chỉ được mất không quá 5 phút dữ liệu.",
         "“Lose no more than 5 minutes of data” chính là RPO 5 phút.", ["up to"]],
@@ -271,15 +271,15 @@ export default [
       ],
       ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
       right: [
-        ["Run the job on Amazon ECS with AWS Fargate on a daily schedule.", "Chạy việc này bằng Amazon ECS trên AWS Fargate theo lịch hằng ngày.", "Fargate chạy container, không bị giới hạn 15 phút và không có máy chủ nào phải lo."],
+        ["Run the job on Amazon ECS with AWS Fargate on a daily schedule.", "Chạy việc này bằng Amazon ECS trên AWS Fargate theo lịch hằng ngày.", "Fargate chạy container, không bị giới hạn thời gian như Lambda và không có máy chủ nào phải lo."],
       ],
       wrong: [
-        ["Run the job in an AWS Lambda function.", "Chạy việc này trong một hàm AWS Lambda.", "Lambda bị ngắt sau tối đa 15 phút, trong khi việc này cần tới 40 phút."],
+        ["Run the job in an AWS Lambda function.", "Chạy việc này trong một hàm AWS Lambda.", "Lambda bị ngắt sau tối đa 30 phút, trong khi việc này cần tới 40 phút."],
         ["Run the job on an EC2 instance that stays on all day.", "Chạy trên một máy EC2 bật cả ngày.", "Vẫn phải quản lý máy chủ, lại trả tiền cả ngày cho 40 phút."],
         ["Upload the container to Amazon S3 and run it there.", "Đưa container lên Amazon S3 rồi chạy ở đó.", "S3 chỉ lưu file, không chạy được container."],
       ],
       keys: [
-        ["up to 40 minutes", "quá 15 phút → loại Lambda"],
+        ["up to 40 minutes", "quá 30 phút → loại Lambda"],
         ["without managing servers", "→ Fargate, không phải EC2"],
       ],
     },

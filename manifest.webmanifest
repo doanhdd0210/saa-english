@@ -1,7 +1,7 @@
 {
   "name": "SAA English",
   "short_name": "SAA English",
-  "description": "300 từ và cụm từ tiếng Anh để đọc được đề AWS SAA, chia 30 buổi.",
+  "description": "Lộ trình 26 tuần thi AWS SAA: tiếng Anh, thẻ dịch vụ, câu luyện và thi thử.",
   "lang": "vi",
   "id": "./",
   "start_url": "./",

@@ -1,0 +1,180 @@
+// Những thứ đề hay gài lẫn nhau. Mỗi bảng: [mã, tuần, tên, câu chốt, các dòng]
+// Mỗi dòng: [tên, dùng khi, câu kiểu đề thi, bản dịch]. Trong một bảng, mỗi câu chỉ được hợp với đúng một dòng.
+export default [
+  ["quyen", 1, "Bốn loại chính sách quyền", "SCP và permissions boundary chỉ chặn trần, không cấp quyền cho ai.", [
+    ["Identity-based policy", "Gắn vào user, group hoặc role: người này được làm gì.", "Allow a group of developers to read one DynamoDB table.", "Cho một nhóm lập trình viên đọc một bảng DynamoDB."],
+    ["Resource-based policy", "Gắn vào chính tài nguyên, như bucket policy: ai được vào đây.", "Add a rule to a bucket so that another AWS account can read its objects.", "Thêm luật vào bucket để một tài khoản AWS khác đọc được object bên trong."],
+    ["SCP", "Đặt trần cho cả tài khoản hoặc cả nhóm tài khoản trong tổ chức.", "Prevent every account in an organizational unit from launching large instances.", "Cấm mọi tài khoản trong một OU tạo máy cỡ lớn."],
+    ["Permissions boundary", "Đặt trần cho một user hoặc một role.", "Let developers create roles, but limit the maximum permissions of those roles.", "Cho lập trình viên tự tạo role, nhưng giới hạn quyền tối đa của các role đó."],
+  ]],
+  ["ebs-loai", 2, "Chọn loại ổ EBS", "SSD (gp3, io2) cho đọc ghi nhỏ lẻ và ổ khởi động. HDD (st1, sc1) cho file lớn đọc liên tục, không làm ổ khởi động được.", [
+    ["gp3", "SSD dùng được cho hầu hết việc, giá hợp lý.", "Provide SSD storage for most workloads at a balanced price.", "Cấp ổ SSD cho hầu hết công việc với giá vừa phải."],
+    ["io2", "SSD nhanh và ổn định nhất, cho database quan trọng.", "A critical database needs the highest and most consistent IOPS.", "Một database quan trọng cần IOPS cao nhất và ổn định nhất."],
+    ["st1", "HDD đọc ghi khối lớn liên tục: log, dữ liệu lớn.", "Read large log files every day with high throughput at low cost.", "Đọc các file log lớn mỗi ngày, cần thông lượng cao mà rẻ."],
+    ["sc1", "HDD rẻ nhất, cho dữ liệu ít khi đụng tới.", "Keep rarely accessed data on the lowest-cost volume type.", "Để dữ liệu hiếm khi mở trên loại ổ rẻ nhất."],
+  ]],
+  ["xep-may", 2, "Xếp máy EC2 gần hay xa nhau", "Cluster để nhanh, spread để an toàn, partition cho cụm máy lớn.", [
+    ["Cluster placement group", "Máy nằm sát nhau trong một AZ, mạng giữa chúng nhanh nhất.", "Give a group of instances the lowest network latency between each other.", "Cho một nhóm máy có độ trễ mạng giữa chúng thấp nhất."],
+    ["Spread placement group", "Mỗi máy một phần cứng riêng, dành cho số ít máy quan trọng.", "Keep a few critical instances on different hardware.", "Để vài máy quan trọng nằm trên các phần cứng khác nhau."],
+    ["Partition placement group", "Chia máy thành từng nhóm trên phần cứng tách biệt.", "Run a large Cassandra cluster so that one hardware failure affects only one group.", "Chạy một cụm Cassandra lớn sao cho hỏng một phần cứng chỉ ảnh hưởng một nhóm."],
+  ]],
+  ["elb", 3, "ALB, NLB hay GWLB", "Đọc được đường dẫn URL là ALB. TCP, UDP, IP tĩnh là NLB. Tường lửa của hãng khác là GWLB.", [
+    ["Application Load Balancer", "Tầng 7: HTTP, HTTPS, chia theo đường dẫn, tên miền, header.", "Route requests to different services based on the URL path.", "Chia request tới các dịch vụ khác nhau theo đường dẫn URL."],
+    ["Network Load Balancer", "Tầng 4: TCP, UDP, rất nhanh, có IP tĩnh.", "Handle millions of TCP requests per second with a static IP address.", "Nhận hàng triệu request TCP mỗi giây với một địa chỉ IP tĩnh."],
+    ["Gateway Load Balancer", "Đưa traffic qua dàn thiết bị bảo mật của hãng khác.", "Send all traffic through third-party firewall appliances.", "Cho mọi traffic đi qua dàn tường lửa của hãng thứ ba."],
+  ]],
+  ["co-gian", 3, "Chọn kiểu co giãn", "Biết giờ thì scheduled. Không biết giờ thì target tracking là lựa chọn đơn giản nhất.", [
+    ["Target tracking scaling", "Giữ một chỉ số quanh một mức, AWS tự tính thêm bớt.", "Keep average CPU utilization at about 50%.", "Giữ mức dùng CPU trung bình quanh 50%."],
+    ["Scheduled scaling", "Thêm bớt máy theo giờ định trước.", "Add instances every weekday before 8 AM.", "Thêm máy trước 8 giờ sáng mỗi ngày làm việc."],
+    ["Step scaling", "Vượt ngưỡng càng xa thì thêm càng nhiều máy.", "Add 1 instance at 60% CPU and 3 instances at 80% CPU.", "CPU 60% thì thêm 1 máy, 80% thì thêm 3 máy."],
+    ["Predictive scaling", "Học quy luật cũ rồi thêm máy trước khi đông.", "Learn from past traffic patterns and add capacity in advance.", "Học từ quy luật truy cập cũ và thêm máy trước."],
+  ]],
+  ["sg-nacl", 4, "Security group hay network ACL", "Muốn chặn hẳn một địa chỉ IP thì phải dùng network ACL, vì security group chỉ có luật cho phép.", [
+    ["Security group", "Gắn vào từng máy, chỉ có luật cho phép. Stateful: đã cho vào thì tự cho trả lời ra.", "Allow only the web servers to connect to the database on port 3306.", "Chỉ cho các web server kết nối tới database ở cổng 3306."],
+    ["Network ACL", "Gắn vào cả subnet, có cả cho phép lẫn chặn. Stateless: phải mở cả hai chiều.", "Block one malicious IP address from an entire subnet.", "Chặn một địa chỉ IP độc hại khỏi cả một subnet."],
+  ]],
+  ["ra-internet", 4, "Đường ra internet của VPC", "Cần cho người ngoài đi vào thì internet gateway. Chỉ đi ra thì NAT gateway.", [
+    ["Internet gateway", "Cửa ra vào hai chiều của public subnet.", "Allow users on the internet to reach a load balancer in a public subnet.", "Cho người dùng trên internet vào được load balancer ở public subnet."],
+    ["NAT gateway", "Cho máy ở private subnet đi ra, bên ngoài không vào được. Thường dùng với IPv4.", "Allow private IPv4 instances to download patches, but block connections from the internet.", "Cho các máy IPv4 riêng tư tải bản vá, nhưng chặn kết nối từ internet vào."],
+    ["Egress-only internet gateway", "Cũng chỉ cho đi ra, nhưng dành cho IPv6.", "Allow outbound-only internet access for instances that use IPv6.", "Chỉ cho đi ra internet với các máy dùng IPv6."],
+  ]],
+  ["endpoint", 5, "Gateway endpoint hay interface endpoint", "S3 và DynamoDB thì gateway endpoint, vì miễn phí. Dịch vụ khác thì interface endpoint.", [
+    ["Gateway endpoint", "Chỉ cho S3 và DynamoDB, miễn phí, khai trong route table.", "Access Amazon S3 from a private subnet at the lowest cost without using the internet.", "Truy cập Amazon S3 từ private subnet với chi phí thấp nhất, không qua internet."],
+    ["Interface endpoint", "Cho hầu hết dịch vụ khác. Là một card mạng có IP riêng, tính tiền theo giờ.", "Access AWS Secrets Manager privately from a VPC.", "Truy cập AWS Secrets Manager qua đường riêng từ một VPC."],
+  ]],
+  ["noi-vpc", 5, "Nối các VPC với nhau", "Hai VPC thì peering. Nhiều VPC thì Transit Gateway. Chỉ mở một dịch vụ thì PrivateLink.", [
+    ["VPC peering", "Nối thẳng hai VPC. Không bắc cầu: A nối B, B nối C thì A vẫn không tới được C.", "Connect two VPCs directly at the lowest cost.", "Nối thẳng hai VPC với chi phí thấp nhất."],
+    ["AWS Transit Gateway", "Trạm trung tâm cho nhiều VPC và mạng tại chỗ.", "Connect 50 VPCs and a data center with simple management.", "Nối 50 VPC và một trung tâm dữ liệu sao cho dễ quản lý."],
+    ["AWS PrivateLink", "Chỉ mở một dịch vụ cho VPC khác dùng, không nối cả mạng. Dải IP trùng nhau vẫn dùng được.", "Offer one application to customers' VPCs without giving access to the whole network.", "Cho VPC của khách dùng một ứng dụng mà không mở cả mạng."],
+  ]],
+  ["noi-cong-ty", 5, "Nối công ty với AWS", "Cần ổn định, băng thông lớn thì Direct Connect. Cần nhanh và rẻ thì VPN.", [
+    ["AWS Direct Connect", "Đường riêng, tốc độ ổn định, lắp mất nhiều tuần.", "Provide consistent, high-bandwidth connectivity that does not use the internet.", "Cấp kết nối băng thông lớn, ổn định, không đi qua internet."],
+    ["AWS Site-to-Site VPN", "Đi qua internet, có mã hoá, dựng được trong ngày.", "Connect an office network to AWS today with an encrypted connection.", "Nối mạng văn phòng với AWS ngay hôm nay bằng kết nối mã hoá."],
+    ["AWS Client VPN", "Từng người kết nối từ máy của mình.", "Give remote employees secure access to a VPC from their laptops.", "Cho nhân viên làm từ xa vào VPC an toàn từ laptop."],
+  ]],
+  ["lop-s3", 6, "Chọn lớp lưu trữ S3", "Hỏi hai câu: bao lâu mở một lần, và lúc cần thì chờ được bao lâu.", [
+    ["S3 Standard", "Mở thường xuyên.", "Files are accessed many times every day.", "File được mở nhiều lần mỗi ngày."],
+    ["S3 Intelligent-Tiering", "Không biết trước khi nào mở nhiều, khi nào ít.", "Access patterns are unknown and change over time.", "Quy luật mở file không rõ và thay đổi theo thời gian."],
+    ["S3 Standard-IA", "Khoảng một tháng mở một lần, cần là có ngay.", "Files are accessed about once a month and must be available immediately.", "File được mở khoảng một tháng một lần và phải lấy được ngay."],
+    ["S3 One Zone-IA", "Ít mở, tạo lại được, nên chỉ cần nằm ở một AZ.", "Store infrequently accessed copies that can be recreated easily.", "Lưu các bản sao ít mở, mất thì tạo lại dễ dàng."],
+    ["S3 Glacier Instant Retrieval", "Khoảng một quý mở một lần, nhưng phải mở được ngay.", "Medical images are accessed once a quarter but must open in milliseconds.", "Ảnh y tế một quý mới mở một lần nhưng phải mở ra trong mili giây."],
+    ["S3 Glacier Flexible Retrieval", "Cất lâu dài, chờ vài phút tới vài giờ.", "Archive data that is needed once a year. A wait of 5 hours is acceptable.", "Cất dữ liệu mỗi năm cần một lần. Chờ 5 giờ cũng được."],
+    ["S3 Glacier Deep Archive", "Rẻ nhất, chờ khoảng 12 giờ.", "Keep compliance records for 10 years at the lowest cost. A wait of 24 hours is acceptable.", "Giữ hồ sơ tuân thủ 10 năm với chi phí thấp nhất. Chờ 24 giờ cũng được."],
+  ]],
+  ["luu-tru", 7, "Chọn chỗ lưu trữ", "Ổ đĩa cho một máy: EBS. Thư mục chung: EFS hoặc FSx. Kho file: S3.", [
+    ["Amazon EBS", "Ổ đĩa cho một máy, tắt máy dữ liệu vẫn còn.", "A database on one EC2 instance needs persistent block storage.", "Database trên một máy EC2 cần ổ đĩa lưu lâu dài."],
+    ["Instance store", "Ổ gắn liền máy vật lý, rất nhanh, tắt máy là mất.", "Store temporary data that needs the highest disk speed and can be lost.", "Lưu dữ liệu tạm cần tốc độ đĩa cao nhất, mất cũng được."],
+    ["Amazon EFS", "Thư mục chung cho nhiều máy Linux ở nhiều AZ.", "Many Linux instances in three Availability Zones must share the same files.", "Nhiều máy Linux ở ba AZ phải dùng chung file."],
+    ["FSx for Windows File Server", "Thư mục chung cho máy Windows, dùng SMB và Active Directory.", "Windows servers need a shared file system that works with Active Directory.", "Các máy Windows cần hệ thống file chung chạy được với Active Directory."],
+    ["FSx for Lustre", "Hệ thống file cực nhanh cho tính toán lớn, nối được với S3.", "A high performance computing job needs a very fast file system linked to Amazon S3.", "Một công việc tính toán hiệu năng cao cần hệ thống file rất nhanh, nối với Amazon S3."],
+    ["Amazon S3", "Kho file gọi qua HTTP, không gắn như ổ đĩa.", "Store millions of images and serve them over HTTP.", "Lưu hàng triệu ảnh và đưa ra qua HTTP."],
+  ]],
+  ["multi-az", 8, "Multi-AZ hay read replica", "Sợ sập thì Multi-AZ. Sợ chậm lúc đọc thì read replica.", [
+    ["Multi-AZ", "Có sẵn bản dự phòng ở AZ khác, hỏng là tự chuyển sang.", "The database must fail over automatically if an Availability Zone fails.", "Database phải tự chuyển sang bản dự phòng nếu một AZ hỏng."],
+    ["Read replica", "Bản sao chỉ để đọc, chia bớt tải cho bản chính.", "Reporting queries are slowing down the main database.", "Các truy vấn báo cáo đang làm chậm database chính."],
+    ["Aurora Global Database", "Trải ra nhiều Region: nơi nào cũng đọc nhanh, cả Region hỏng vẫn chuyển được.", "The database needs fast local reads on three continents and recovery from a Regional outage.", "Database cần đọc nhanh ở ba châu lục và hồi phục được khi cả một Region gặp sự cố."],
+  ]],
+  ["cache", 9, "Chọn chỗ đặt cache", "Nhìn xem cache cho cái gì: database SQL, DynamoDB, hay file gửi tới người dùng.", [
+    ["Amazon ElastiCache", "Cache trong RAM cho RDS, Aurora, phiên đăng nhập.", "Cache the results of Amazon RDS queries.", "Giữ lại kết quả của các truy vấn Amazon RDS."],
+    ["DAX", "Cache riêng của DynamoDB, đọc trong micro giây.", "Reduce DynamoDB read latency from milliseconds to microseconds.", "Giảm độ trễ đọc DynamoDB từ mili giây xuống micro giây."],
+    ["Amazon CloudFront", "Giữ file ở gần người dùng khắp thế giới.", "Cache images for users in many countries.", "Giữ sẵn ảnh cho người dùng ở nhiều nước."],
+  ]],
+  ["database", 9, "Chọn database", "Có bảng, có quan hệ, cần SQL: Aurora, RDS. Đọc ghi đơn giản ở quy mô rất lớn: DynamoDB.", [
+    ["Amazon Aurora", "Dữ liệu có bảng, có quan hệ, cần giao dịch và truy vấn SQL.", "Store orders that need complex joins and transactions.", "Lưu đơn hàng cần nối nhiều bảng và có giao dịch."],
+    ["Amazon DynamoDB", "Key-value, quy mô rất lớn, độ trễ thấp.", "Store shopping carts for millions of users with a simple key-value design.", "Lưu giỏ hàng của hàng triệu người theo kiểu key-value đơn giản."],
+    ["Amazon Neptune", "Dữ liệu là các mối quan hệ chằng chịt.", "Find connections between people in a social network.", "Tìm mối liên hệ giữa mọi người trong một mạng xã hội."],
+    ["Amazon DocumentDB", "Đang dùng MongoDB.", "Migrate a MongoDB database.", "Chuyển một database MongoDB."],
+    ["Amazon Keyspaces", "Đang dùng Cassandra.", "Migrate an Apache Cassandra database.", "Chuyển một database Apache Cassandra."],
+  ]],
+  ["hang-doi", 11, "SQS, SNS hay EventBridge", "Cho xếp hàng chờ: SQS. Phát cho nhiều bên: SNS. Phản ứng theo sự kiện, theo lịch: EventBridge.", [
+    ["Amazon SQS", "Hàng đợi: tin nằm chờ tới khi bên nhận lấy ra.", "Store orders until the processing service is ready.", "Giữ đơn hàng tới khi dịch vụ xử lý sẵn sàng."],
+    ["Amazon SNS", "Phát một tin cho nhiều bên, đẩy đi ngay.", "Send the same message to three queues and an email address at the same time.", "Gửi cùng một tin tới ba hàng đợi và một địa chỉ email cùng lúc."],
+    ["Amazon EventBridge", "Lọc sự kiện từ AWS và SaaS rồi gọi đúng chỗ, chạy việc theo lịch.", "Start a task when an EC2 instance changes state.", "Chạy một việc khi một máy EC2 đổi trạng thái."],
+  ]],
+  ["sqs-loai", 11, "SQS Standard hay FIFO", "Thấy in order, exactly once, duplicate là nghĩ tới FIFO.", [
+    ["SQS Standard", "Lượng xử lý gần như không giới hạn. Có thể trùng, có thể lệch thứ tự.", "Process as many messages as possible. Duplicates are acceptable.", "Xử lý càng nhiều tin càng tốt. Trùng cũng được."],
+    ["SQS FIFO", "Đúng thứ tự, không trùng, đổi lại lượng xử lý thấp hơn.", "Process bank transactions in order, exactly once.", "Xử lý giao dịch ngân hàng đúng thứ tự, đúng một lần."],
+  ]],
+  ["dong-du-lieu", 11, "Nhận dữ liệu chảy về liên tục", "Tự viết chỗ đọc, đọc lại được: Data Streams. Chỉ cần đổ vào kho: Firehose.", [
+    ["Kinesis Data Streams", "Thời gian thực, nhiều ứng dụng cùng đọc, đọc lại được.", "Several applications must read and replay the same data in real time.", "Nhiều ứng dụng phải đọc và đọc lại cùng một dữ liệu theo thời gian thực."],
+    ["Amazon Data Firehose", "Gom lại rồi đổ vào S3, Redshift, OpenSearch, không viết code.", "Load streaming data into Amazon S3 without writing code.", "Nạp dữ liệu dòng vào Amazon S3 mà không viết code."],
+    ["Amazon MSK", "Kafka được vận hành sẵn.", "Move an existing Apache Kafka application to AWS.", "Chuyển ứng dụng Apache Kafka đang có lên AWS."],
+  ]],
+  ["chay-code", 12, "Chạy code ở đâu", "Việc ngắn: Lambda. Container chạy lâu: Fargate. Theo lô: Batch. Cần quản hệ điều hành: EC2.", [
+    ["AWS Lambda", "Việc ngắn, chạy khi có sự kiện.", "Resize an image in 3 seconds after each upload.", "Đổi cỡ ảnh trong 3 giây sau mỗi lần tải lên."],
+    ["AWS Fargate", "Container chạy liên tục mà không lo máy.", "Run a containerized web API all day without managing servers.", "Chạy API web trong container cả ngày mà không quản lý máy chủ."],
+    ["AWS Batch", "Rất nhiều việc theo lô, mỗi việc chạy lâu.", "Run 5,000 simulation jobs that each take 2 hours.", "Chạy 5.000 việc mô phỏng, mỗi việc mất 2 giờ."],
+    ["Amazon EC2", "Cần toàn quyền hệ điều hành.", "Install custom drivers and control the operating system.", "Cài driver riêng và kiểm soát hệ điều hành."],
+  ]],
+  ["gan-nguoi-dung", 13, "Nhanh hơn cho người dùng ở xa", "Có cache, HTTP: CloudFront. UDP, IP tĩnh: Global Accelerator. Tải lên S3: Transfer Acceleration.", [
+    ["Amazon CloudFront", "Giữ sẵn nội dung HTTP ở gần người dùng.", "Cache images and web pages close to users around the world.", "Giữ sẵn ảnh và trang web gần người dùng khắp thế giới."],
+    ["AWS Global Accelerator", "IP tĩnh, đi mạng riêng của AWS, hợp với TCP và UDP.", "A multiplayer game uses UDP and needs static IP addresses.", "Một game nhiều người chơi dùng UDP và cần địa chỉ IP tĩnh."],
+    ["S3 Transfer Acceleration", "Tải file lên S3 nhanh hơn từ nơi xa.", "Users on other continents upload large files to one S3 bucket.", "Người dùng ở châu lục khác tải file lớn lên một S3 bucket."],
+  ]],
+  ["route53", 13, "Chọn kiểu dẫn đường của Route 53", "Đọc xem đề chia người dùng theo cái gì: tỉ lệ, tốc độ, nước, hay bản chính bản phụ.", [
+    ["Weighted routing", "Chia theo tỉ lệ.", "Send 10% of users to the new version.", "Đưa 10% người dùng sang phiên bản mới."],
+    ["Latency routing", "Tới Region phản hồi nhanh nhất.", "Send each user to the Region with the fastest response.", "Đưa mỗi người dùng tới Region phản hồi nhanh nhất."],
+    ["Failover routing", "Bản chính hỏng thì sang bản phụ.", "Send users to a backup site when the main site is down.", "Đưa người dùng sang trang dự phòng khi trang chính ngừng."],
+    ["Geolocation routing", "Theo nước hoặc châu lục của người dùng.", "Show a German version of the site to users in Germany.", "Cho người dùng ở Đức xem bản tiếng Đức."],
+  ]],
+  ["tuong-lua", 13, "Các lớp bảo vệ mạng", "Request web xấu: WAF. DDoS: Shield. Cả VPC: Network Firewall. Nhiều tài khoản: Firewall Manager.", [
+    ["AWS WAF", "Lọc nội dung request web.", "Block SQL injection in web requests.", "Chặn SQL injection trong các request web."],
+    ["AWS Shield Advanced", "Chống DDoS lớn, có chuyên gia hỗ trợ.", "Get expert support during large DDoS attacks.", "Được chuyên gia hỗ trợ khi bị DDoS lớn."],
+    ["AWS Network Firewall", "Lọc traffic ra vào cả VPC.", "Filter outbound traffic from a VPC by domain name.", "Lọc traffic đi ra khỏi VPC theo tên miền."],
+    ["AWS Firewall Manager", "Áp luật cho mọi tài khoản trong tổ chức.", "Apply the same firewall rules to every account in the organization.", "Áp cùng một bộ luật tường lửa cho mọi tài khoản trong tổ chức."],
+  ]],
+  ["khoa-mat-khau", 14, "Cất khoá và mật khẩu", "Khoá mã hoá: KMS hoặc CloudHSM. Mật khẩu: Secrets Manager. Cấu hình: Parameter Store.", [
+    ["AWS KMS", "Khoá mã hoá, dùng được với hầu hết dịch vụ AWS.", "Encrypt EBS volumes and see who used the key.", "Mã hoá ổ EBS và xem được ai đã dùng khoá."],
+    ["AWS CloudHSM", "Khoá nằm trong phần cứng riêng, chỉ khách hàng nắm.", "Keep encryption keys in dedicated hardware that only the company controls.", "Giữ khoá mã hoá trong phần cứng riêng mà chỉ công ty kiểm soát."],
+    ["AWS Secrets Manager", "Mật khẩu, tự đổi theo lịch.", "Rotate a database password automatically every 30 days.", "Tự đổi mật khẩu database mỗi 30 ngày."],
+    ["Parameter Store", "Cấu hình và chuỗi đơn giản, gói thường miễn phí.", "Store application settings at no additional cost.", "Cất cấu hình ứng dụng mà không tốn thêm tiền."],
+  ]],
+  ["dang-nhap", 14, "Ai đăng nhập vào đâu", "Khách hàng: Cognito. Nhân viên: IAM Identity Center. Máy và dịch vụ: IAM role.", [
+    ["Amazon Cognito", "Người dùng của ứng dụng web, di động.", "Customers must sign up and sign in to a mobile app.", "Khách hàng phải đăng ký và đăng nhập vào app di động."],
+    ["IAM Identity Center", "Nhân viên vào nhiều tài khoản AWS bằng một lần đăng nhập.", "Employees need one login for 20 AWS accounts.", "Nhân viên cần một tài khoản đăng nhập cho 20 tài khoản AWS."],
+    ["IAM role", "Máy, dịch vụ hoặc tài khoản khác mượn quyền tạm thời.", "An application on EC2 needs permission to read from Amazon S3.", "Ứng dụng trên EC2 cần quyền đọc Amazon S3."],
+  ]],
+  ["bao-mat", 15, "Dịch vụ canh bảo mật", "Mối đe doạ: GuardDuty. Lỗ hổng: Inspector. Dữ liệu cá nhân trong S3: Macie. Gom lại xem: Security Hub.", [
+    ["Amazon GuardDuty", "Phát hiện dấu hiệu bị tấn công từ log.", "Detect unusual API calls and traffic to malicious IP addresses.", "Phát hiện các lệnh gọi API bất thường và traffic tới IP độc hại."],
+    ["Amazon Inspector", "Quét lỗ hổng phần mềm.", "Find known software vulnerabilities on EC2 instances.", "Tìm các lỗ hổng phần mềm đã biết trên máy EC2."],
+    ["Amazon Macie", "Tìm dữ liệu nhạy cảm trong S3.", "Find credit card numbers stored in Amazon S3.", "Tìm số thẻ tín dụng nằm trong Amazon S3."],
+    ["AWS Security Hub", "Gom cảnh báo về một chỗ.", "See all security findings in one dashboard.", "Xem mọi cảnh báo bảo mật trên một màn hình."],
+  ]],
+  ["giam-sat", 15, "CloudWatch, CloudTrail hay Config", "Chạy ra sao: CloudWatch. Ai làm: CloudTrail. Đúng luật không: Config.", [
+    ["Amazon CloudWatch", "Chỉ số, log, cảnh báo.", "Create an alarm when CPU usage is high.", "Tạo cảnh báo khi mức dùng CPU cao."],
+    ["AWS CloudTrail", "Lịch sử các lệnh gọi API: ai, lúc nào, từ đâu.", "Find out who changed a security group yesterday.", "Tìm xem hôm qua ai đã sửa một security group."],
+    ["AWS Config", "Cấu hình tài nguyên và luật kiểm tra.", "Check whether every S3 bucket follows the encryption rule.", "Kiểm tra mọi S3 bucket có theo đúng luật mã hoá không."],
+  ]],
+  ["phan-tich", 17, "Xử lý và phân tích dữ liệu", "File trong S3, thỉnh thoảng hỏi: Athena. Báo cáo lớn, chạy đều: Redshift.", [
+    ["Amazon Athena", "SQL thẳng trên file trong S3, không phải nạp.", "Run a few SQL queries each week on files in Amazon S3 without loading them.", "Mỗi tuần chạy vài truy vấn SQL trên file trong Amazon S3 mà không phải nạp."],
+    ["Amazon Redshift", "Kho dữ liệu cho báo cáo phức tạp, chạy thường xuyên.", "Build a data warehouse for complex reports that run every hour.", "Dựng kho dữ liệu cho các báo cáo phức tạp chạy mỗi giờ."],
+    ["Amazon EMR", "Spark, Hadoop trên cụm máy tự chỉnh được.", "Process data with Apache Spark and Hadoop.", "Xử lý dữ liệu bằng Apache Spark và Hadoop."],
+    ["AWS Glue", "Chuyển đổi dữ liệu (ETL), không cần máy chủ.", "Convert CSV files to Parquet every night without managing servers.", "Mỗi đêm đổi file CSV sang Parquet mà không quản lý máy chủ."],
+    ["Amazon OpenSearch Service", "Tìm kiếm trong văn bản, log.", "Provide full-text search over millions of documents.", "Cho tìm kiếm toàn văn trên hàng triệu tài liệu."],
+  ]],
+  ["chuyen-du-lieu", 18, "Đưa dữ liệu lên AWS", "Mạng đủ nhanh: DataSync. Mạng quá chậm: Snowball. Database đang chạy: DMS.", [
+    ["AWS DataSync", "Chép file qua mạng, nhanh, theo lịch.", "Copy 20 TB of files from an on-premises file server to Amazon EFS over the network.", "Chép 20 TB file từ máy chủ file tại chỗ sang Amazon EFS qua mạng."],
+    ["AWS Storage Gateway", "Ứng dụng tại chỗ tiếp tục dùng, dữ liệu nằm trên AWS.", "On-premises applications must keep using a file share that stores its data in Amazon S3.", "Ứng dụng tại chỗ phải tiếp tục dùng ổ mạng có dữ liệu nằm trong Amazon S3."],
+    ["AWS Snowball", "Chở dữ liệu bằng thiết bị, không qua mạng.", "Move 200 TB when the internet connection is very slow.", "Chuyển 200 TB khi đường internet rất chậm."],
+    ["AWS Transfer Family", "Nhận file qua SFTP, FTPS, FTP.", "Partners must upload files with SFTP.", "Đối tác phải tải file lên bằng SFTP."],
+    ["AWS DMS", "Chuyển database, vẫn đồng bộ trong lúc chạy.", "Migrate a database while it stays online.", "Chuyển một database trong khi nó vẫn hoạt động."],
+  ]],
+  ["khoi-phuc", 18, "Bốn kiểu khôi phục sau thảm hoạ", "Từ rẻ và chậm tới đắt và nhanh. Chọn kiểu rẻ nhất mà vẫn kịp RTO, RPO.", [
+    ["Backup and restore", "Chỉ có bản sao lưu ở Region kia. Rẻ nhất, mất nhiều giờ.", "The RTO is 24 hours, and the cost must be as low as possible.", "RTO là 24 giờ và chi phí phải thấp nhất có thể."],
+    ["Pilot light", "Dữ liệu chạy sẵn, máy chủ thì tắt, cần mới bật.", "Keep only the database running in the second Region.", "Chỉ để database chạy sẵn ở Region thứ hai."],
+    ["Warm standby", "Một bản thu nhỏ đủ mọi phần, luôn chạy.", "Keep a smaller copy of the full system running at all times.", "Luôn để một bản thu nhỏ của cả hệ thống chạy sẵn."],
+    ["Active-active", "Cả hai Region cùng phục vụ. Nhanh nhất, đắt nhất.", "Serve users from two Regions at the same time with almost no downtime.", "Phục vụ người dùng từ hai Region cùng lúc, gần như không ngừng."],
+  ]],
+  ["gia-ec2", 19, "Chọn cách trả tiền cho EC2", "Ngắt được: Spot. Chạy đều nhiều năm: cam kết. Còn lại: On-Demand.", [
+    ["On-Demand Instances", "Ngắn hạn, không hẹn trước, không được ngắt.", "Run a short test for two weeks that cannot be interrupted.", "Chạy một bài thử trong hai tuần, không được ngắt giữa chừng."],
+    ["Spot Instances", "Rẻ nhất, nhưng AWS lấy lại máy bất cứ lúc nào.", "Run image processing jobs that can stop and restart at any time.", "Chạy việc xử lý ảnh có thể dừng rồi chạy lại bất cứ lúc nào."],
+    ["Compute Savings Plans", "Cam kết 1 hoặc 3 năm, vẫn đổi được loại máy, dùng cả Fargate và Lambda.", "Commit for 3 years but stay free to change instance families and use Fargate.", "Cam kết 3 năm nhưng vẫn đổi được dòng máy và dùng Fargate."],
+    ["Dedicated Hosts", "Thuê nguyên máy vật lý, dùng giấy phép tính theo core.", "Use existing software licenses that are based on physical cores.", "Dùng giấy phép phần mềm đang có, tính theo core của máy vật lý."],
+  ]],
+  ["cong-cu-chi-phi", 19, "Công cụ xem chi phí", "Xem lại: Cost Explorer. Báo trước: Budgets. Chi tiết từng dòng: Cost and Usage Report. Cỡ máy: Compute Optimizer.", [
+    ["AWS Cost Explorer", "Biểu đồ chi phí theo dịch vụ, theo tháng.", "View cost trends for the last 6 months in a chart.", "Xem xu hướng chi phí 6 tháng qua trên biểu đồ."],
+    ["AWS Budgets", "Đặt mức, chạm mức thì báo.", "Receive an alert when spending reaches 80% of the limit.", "Nhận tin báo khi đã tiêu tới 80% giới hạn."],
+    ["AWS Cost and Usage Report", "Bản kê chi tiết nhất, đổ vào S3.", "Get hourly, line-by-line billing data in Amazon S3.", "Lấy dữ liệu hoá đơn từng giờ, từng dòng vào Amazon S3."],
+    ["AWS Compute Optimizer", "Gợi ý cỡ máy theo mức dùng thật.", "Find EC2 instances that are too large.", "Tìm các máy EC2 to quá mức cần."],
+  ]],
+];

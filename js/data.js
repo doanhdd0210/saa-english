@@ -1,8 +1,15 @@
+// Đọc dữ liệu trong thư mục data và đặt tên cho từng phần. Cách ghi dữ liệu: xem README.md
 import chang1 from "../data/chang-1.js";
 import chang2 from "../data/chang-2.js";
 import chang3 from "../data/chang-3.js";
 import chang4 from "../data/chang-4.js";
 import chang5 from "../data/chang-5.js";
+import chang6 from "../data/chang-6.js";
+import services, { GROUPS, LEVELS, NEAR } from "../data/dich-vu.js";
+import tables from "../data/so-sanh.js";
+import WEEKS from "../data/lo-trinh.js";
+
+export { GROUPS, LEVELS, WEEKS };
 
 export const wordId = (en) => en.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -18,9 +25,20 @@ export const PHASES = [
   { title: "Lưu trữ và dữ liệu", lessons: toLessons(chang3) },
   { title: "Mạng và bảo mật", lessons: toLessons(chang4) },
   { title: "Chi phí và bẫy đáp án", lessons: toLessons(chang5) },
+  { title: "Từ hay gặp trong đề mẫu", lessons: toLessons(chang6) },
 ];
 
 export const LESSONS = PHASES.flatMap((p) => p.lessons);
 export const WORDS = LESSONS.flatMap((l) => l.words);
 export const wordById = new Map(WORDS.map((w) => [w.id, w]));
 export const lessonByN = new Map(LESSONS.map((l) => [l.n, l]));
+
+export const SERVICES = services.map(([id, name, group, w, level, what, cue, cueVi, hint]) => ({
+  id, name, group, w, level, what, cue, cueVi, hint, near: NEAR[id] ?? [],
+}));
+export const serviceById = new Map(SERVICES.map((s) => [s.id, s]));
+
+export const TABLES = tables.map(([id, w, title, key, rows]) => ({
+  id, w, title, key, rows: rows.map(([name, when, cue, cueVi]) => ({ name, when, cue, cueVi })),
+}));
+export const tableById = new Map(TABLES.map((t) => [t.id, t]));

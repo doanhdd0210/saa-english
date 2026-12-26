@@ -1,6 +1,6 @@
-// Nội dung cho trang "Đọc đề" và đoạn đề mẫu ở trang chính.
+// Nội dung cho trang "Tập đọc đề", đoạn đề mẫu ở trang chính và phần thông tin kỳ thi.
 
-// Đoạn đề mẫu: chữ thường, hoặc [chữ hiện ra, mã của từ trong bộ 300 từ].
+// Đoạn đề mẫu: chữ thường, hoặc [chữ hiện ra, mã của từ trong các buổi học].
 // Từ nào đã học thì đoạn này tự tô vàng từ đó.
 export const SAMPLE = {
   parts: [
@@ -35,14 +35,19 @@ export const FACTS = {
   checked: "26/12/2026",
   items: [
     "65 câu trong 130 phút, tức là 2 phút một câu.",
-    "Đậu từ 720 điểm trên thang 1000.",
+    "Đậu từ 720 điểm trên thang 1000. Phí thi 150 USD.",
     "15 câu không tính điểm, nhưng đề không cho biết là câu nào.",
     "Chọn sai không bị trừ điểm. Đừng bỏ trống câu nào.",
     "Chưa có đề tiếng Việt.",
     "Thi bằng tiếng Anh mà không phải người bản xứ thì xin được thêm 30 phút. Vào tài khoản AWS Certification, chọn ESL +30 MINUTES trước khi đăng ký ngày thi.",
+    "Đổi ngày thi được tối đa hai lần, trễ nhất là 24 giờ trước giờ thi.",
+    "Trượt thì chờ 14 ngày rồi đóng đủ phí để thi lại, không giới hạn số lần.",
   ],
+  practice: "https://skillbuilder.aws/learn/6NV91XYP1P/official-practice-question-set-aws-certified-solutions-architect--associate-saac03--english/N1HSPV1K17",
   links: [
+    ["Trang kỳ thi", "https://aws.amazon.com/certification/certified-solutions-architect-associate/"],
     ["Exam guide SAA-C03", "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html"],
-    ["Cách xin thêm 30 phút", "https://aws.amazon.com/certification/policies/before-testing/"],
+    ["Đăng ký, đổi ngày, xin thêm 30 phút", "https://aws.amazon.com/certification/policies/before-testing/"],
+    ["Điểm và thi lại", "https://aws.amazon.com/certification/policies/after-testing/"],
   ],
 };

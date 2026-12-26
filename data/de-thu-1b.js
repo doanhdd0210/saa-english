@@ -1,0 +1,457 @@
+// Đề thi thử số 1, câu 38 đến 65: 15 câu hiệu năng (d: 3) và 13 câu chi phí (d: 4). w: tuần học liên quan.
+export default [
+  {
+    id: "m38", w: 2, d: 3,
+    lines: [
+      ["A company processes large log files on Amazon EC2.", "Một công ty xử lý file log lớn trên Amazon EC2."],
+      ["The jobs read files of many gigabytes from start to end and need high throughput.", "Các việc này đọc file nhiều gigabyte từ đầu tới cuối và cần thông lượng cao."],
+      ["The volumes are not used as boot volumes, and the company wants the lowest cost that meets this need.", "Các ổ không dùng để khởi động máy, và công ty muốn loại rẻ nhất mà vẫn đáp ứng được."],
+    ],
+    ask: ["Which Amazon EBS volume type should the company use?", "Nên dùng loại ổ Amazon EBS nào?"],
+    right: [["Throughput Optimized HDD (st1)", "HDD tối ưu thông lượng (st1)", "Đọc liền mạch file lớn thì HDD này vừa đủ nhanh vừa rẻ."]],
+    wrong: [
+      ["Provisioned IOPS SSD (io2)", "SSD đặt trước IOPS (io2)", "Đắt, để cho database cần nhiều lượt đọc ghi nhỏ."],
+      ["General Purpose SSD (gp3)", "SSD đa dụng (gp3)", "Làm được, nhưng đắt hơn HDD cho việc đọc file lớn."],
+      ["Cold HDD (sc1)", "HDD lạnh (sc1)", "Rẻ hơn nữa nhưng chậm hơn, cho dữ liệu ít khi mở."],
+    ],
+    keys: [["from start to end", "đọc liền mạch file lớn → HDD"], ["high throughput", "→ st1, không phải sc1"]],
+  },
+  {
+    id: "m39", w: 6, d: 3,
+    lines: [
+      ["A company uploads video files of up to 100 GB to Amazon S3 from its office.", "Một công ty tải các file video tới 100 GB từ văn phòng lên Amazon S3."],
+      ["The network connection is unstable, and uploads often fail near the end and must start again.", "Mạng chập chờn, tải gần xong thì hỏng và phải làm lại từ đầu."],
+    ],
+    ask: ["What should a solutions architect do to make the uploads faster and more reliable?", "Nên làm gì để tải lên nhanh và chắc hơn?"],
+    right: [["Use S3 multipart upload.", "Dùng multipart upload của S3.", "Chia file thành nhiều phần tải song song, phần nào hỏng chỉ tải lại phần đó."]],
+    wrong: [
+      ["Enable versioning on the bucket.", "Bật versioning cho bucket.", "Để giữ bản cũ của file."],
+      ["Upload each file with a single PUT request.", "Tải mỗi file bằng một request PUT.", "Một request PUT chỉ nhận tối đa 5 GB, hỏng là làm lại từ đầu."],
+      ["Change the storage class to S3 One Zone-IA.", "Đổi lớp lưu trữ sang S3 One Zone-IA.", "Đổi chỗ cất, việc tải lên vẫn vậy."],
+    ],
+    keys: [["fail near the end and must start again", "hỏng đâu tải lại đó → multipart upload"], ["up to 100 GB", "file trên 5 GB bắt buộc dùng multipart upload"]],
+  },
+  {
+    id: "m40", w: 13, d: 3,
+    lines: [
+      ["A news website runs on EC2 instances behind an Application Load Balancer in one Region.", "Một trang tin chạy trên các máy EC2 sau Application Load Balancer ở một Region."],
+      ["The website has images and also pages that are created for each request.", "Trang có ảnh và cả những trang được tạo riêng cho từng request."],
+      ["Readers on other continents report slow page loads.", "Người đọc ở châu lục khác kêu trang tải chậm."],
+      ["The company wants to improve performance without running servers in more Regions.", "Công ty muốn trang nhanh hơn mà không chạy máy chủ ở thêm Region nào."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Create an Amazon CloudFront distribution with the load balancer as the origin.", "Tạo Amazon CloudFront distribution, lấy load balancer làm origin.", "Ảnh được cache gần người đọc, trang động cũng nhanh hơn nhờ đi mạng riêng của AWS."]],
+    wrong: [
+      ["Move the EC2 instances to a cluster placement group.", "Chuyển các máy EC2 vào cluster placement group.", "Các máy gần nhau hơn, còn người đọc vẫn ở xa."],
+      ["Use larger EC2 instances, and add more instances behind the load balancer in the same Region.", "Dùng máy EC2 to hơn và thêm máy sau load balancer ở cùng Region.", "Chậm vì xa, không phải vì máy yếu."],
+      ["Store the images on Amazon EFS.", "Cất ảnh trên Amazon EFS.", "Ảnh vẫn nằm ở một Region."],
+    ],
+    keys: [["on other continents", "người dùng ở xa → CloudFront"], ["without running servers in more Regions", "→ dùng các điểm có sẵn của CloudFront"]],
+  },
+  {
+    id: "m41", w: 8, d: 3,
+    lines: [
+      ["An application uses an Amazon Aurora PostgreSQL database.", "Một ứng dụng dùng database Amazon Aurora PostgreSQL."],
+      ["The number of read queries changes a lot during the day, and reads are slow at busy times.", "Số truy vấn đọc thay đổi nhiều trong ngày, lúc bận thì đọc chậm."],
+      ["The application already uses separate connections for reads and writes.", "Ứng dụng đã tách kết nối đọc và kết nối ghi."],
+      ["The company wants the database to add and remove read capacity automatically.", "Công ty muốn database tự thêm bớt sức đọc."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Configure Aurora Auto Scaling for Aurora Replicas, and send the read queries to the reader endpoint.", "Cấu hình Aurora Auto Scaling cho các Aurora Replica và cho truy vấn đọc vào reader endpoint.", "Đông thì tự thêm bản đọc, reader endpoint tự chia truy vấn ra các bản."]],
+    wrong: [
+      ["Create a CloudWatch alarm that asks an administrator to change the size of the writer instance at busy times.", "Tạo cảnh báo CloudWatch nhắc quản trị viên đổi cỡ máy ghi vào lúc bận.", "Vẫn phải làm tay, và mỗi lần đổi cỡ là bị ngắt một lúc."],
+      ["Send all queries to the cluster endpoint.", "Cho mọi truy vấn vào cluster endpoint.", "Cluster endpoint trỏ vào máy ghi, máy đó càng quá tải."],
+      ["Take a manual snapshot before each busy time.", "Tạo snapshot bằng tay trước mỗi lúc bận.", "Snapshot để phục hồi, không làm đọc nhanh hơn."],
+    ],
+    keys: [["add and remove read capacity automatically", "→ Aurora Auto Scaling"], ["separate connections for reads and writes", "đọc thì trỏ vào reader endpoint"]],
+  },
+  {
+    id: "m42", w: 9, d: 3,
+    lines: [
+      ["An application uses an Amazon RDS for MySQL database.", "Một ứng dụng dùng database Amazon RDS for MySQL."],
+      ["Thousands of users request the same product pages, and each page runs the same slow query.", "Hàng nghìn người xem cùng những trang sản phẩm, trang nào cũng chạy lại cùng một truy vấn chậm."],
+      ["The product data changes only once a day.", "Dữ liệu sản phẩm mỗi ngày chỉ đổi một lần."],
+      ["The company wants to reduce the load on the database and return the pages faster.", "Công ty muốn giảm tải cho database và trả trang nhanh hơn."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Cache the query results in Amazon ElastiCache.", "Cache kết quả truy vấn trong Amazon ElastiCache.", "Hỏi database một lần, các lần sau lấy từ RAM."]],
+    wrong: [
+      ["Enable Multi-AZ for the database.", "Bật Multi-AZ cho database.", "Để chống sập, không giảm tải."],
+      ["Add DynamoDB Accelerator (DAX) in front of the database.", "Đặt DynamoDB Accelerator (DAX) trước database.", "DAX chỉ đi với DynamoDB."],
+      ["Increase the backup retention period.", "Tăng thời gian giữ bản sao lưu.", "Không liên quan tới tốc độ đọc."],
+    ],
+    keys: [["the same slow query", "cùng câu hỏi lặp lại → cache"], ["changes only once a day", "dữ liệu ít đổi nên cache được lâu"]],
+  },
+  {
+    id: "m43", w: 9, d: 3,
+    lines: [
+      ["An application stores user profiles in an Amazon DynamoDB table with the user ID as the partition key.", "Một ứng dụng lưu hồ sơ người dùng trong bảng DynamoDB, partition key là mã người dùng."],
+      ["A new feature must find users by email address with low latency.", "Tính năng mới phải tìm người dùng theo email với độ trễ thấp."],
+      ["The team currently uses a Scan operation, which is slow and expensive.", "Hiện nhóm dùng thao tác Scan, vừa chậm vừa tốn."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Create a global secondary index with the email address as the partition key.", "Tạo global secondary index, lấy email làm partition key.", "Có index thì truy vấn thẳng theo email, không phải quét cả bảng."]],
+    wrong: [
+      ["Increase the read capacity of the table and run the Scan operation in parallel.", "Tăng công suất đọc của bảng và chạy Scan song song.", "Scan vẫn đọc cả bảng, chỉ tốn tiền hơn."],
+      ["Enable DynamoDB Streams.", "Bật DynamoDB Streams.", "Ghi lại các thay đổi của bảng, không giúp tìm kiếm."],
+      ["Enable Time to Live (TTL) on the email attribute.", "Bật Time to Live (TTL) cho cột email.", "TTL để tự xoá mục hết hạn."],
+    ],
+    keys: [["find users by email address", "tìm theo cột khác khoá chính → global secondary index"], ["Scan operation", "Scan là đọc cả bảng, dấu hiệu làm sai"]],
+  },
+  {
+    id: "m44", w: 11, d: 3,
+    lines: [
+      ["A company collects data from vehicles with Amazon Kinesis Data Streams.", "Một công ty thu dữ liệu từ xe cộ bằng Amazon Kinesis Data Streams."],
+      ["At busy times, the producers receive throughput exceeded errors.", "Lúc bận, bên gửi bị báo lỗi vượt thông lượng."],
+      ["The traffic is hard to predict, and the team does not want to manage shards.", "Lượng dữ liệu khó đoán, và nhóm không muốn quản các shard."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Switch the data stream to on-demand capacity mode.", "Chuyển luồng sang chế độ on-demand.", "AWS tự tăng giảm sức chứa, không phải tính số shard."]],
+    wrong: [
+      ["Decrease the data retention period.", "Giảm thời gian giữ dữ liệu.", "Giữ ngắn hơn không giúp nhận được nhiều hơn."],
+      ["Add more consumer applications that read from the data stream.", "Thêm ứng dụng đọc từ luồng dữ liệu.", "Lỗi ở phía ghi vào, thêm bên đọc không giúp gì."],
+      ["Split the shards by hand every hour.", "Mỗi giờ tách shard bằng tay.", "Đúng hướng, nhưng phải tự quản shard."],
+    ],
+    keys: [["does not want to manage shards", "→ chế độ on-demand"], ["throughput exceeded errors", "ghi vào nhanh hơn sức chứa"]],
+  },
+  {
+    id: "m45", w: 2, d: 3,
+    lines: [
+      ["A weather institute runs simulations that use the Message Passing Interface (MPI).", "Một viện khí tượng chạy mô phỏng dùng Message Passing Interface (MPI)."],
+      ["Each simulation runs on 100 EC2 instances that exchange data all the time.", "Mỗi lần mô phỏng chạy trên 100 máy EC2 trao đổi dữ liệu liên tục."],
+      ["The institute needs the best possible network performance between the instances.", "Viện cần mạng giữa các máy nhanh nhất có thể."],
+    ],
+    ask: ["Which combination of steps will meet these requirements? (Choose two.)", "Kết hợp những bước nào đáp ứng được yêu cầu? (Chọn hai.)"],
+    right: [
+      ["Launch the instances in a cluster placement group.", "Tạo các máy trong một cluster placement group.", "Các máy nằm sát nhau, độ trễ thấp nhất."],
+      ["Use instances with an Elastic Fabric Adapter (EFA).", "Dùng máy có Elastic Fabric Adapter (EFA).", "Loại card mạng làm riêng cho tính toán hiệu năng cao và MPI."],
+    ],
+    wrong: [
+      ["Launch the instances in a partition placement group.", "Tạo các máy trong một partition placement group.", "Chia máy ra phần cứng tách biệt, hợp với Hadoop, Cassandra."],
+      ["Connect the instances through a NAT gateway.", "Nối các máy qua NAT gateway.", "Đi vòng qua NAT gateway chỉ chậm thêm."],
+      ["Spread the instances across three Regions.", "Trải các máy ra ba Region.", "Xa nhau thì chậm hơn nhiều."],
+    ],
+    keys: [["Message Passing Interface (MPI)", "tính toán hiệu năng cao dùng MPI → EFA"], ["between the instances", "máy sát nhau → cluster placement group"]],
+  },
+  {
+    id: "m46", w: 17, d: 3,
+    lines: [
+      ["A retail company has 20 TB of structured sales data.", "Một công ty bán lẻ có 20 TB dữ liệu bán hàng có cấu trúc."],
+      ["Hundreds of analysts run complex queries that join large tables all day.", "Hàng trăm chuyên viên chạy truy vấn phức tạp nối các bảng lớn suốt cả ngày."],
+      ["The queries slow down the company's production Amazon RDS database.", "Các truy vấn này làm chậm database Amazon RDS đang chạy thật."],
+    ],
+    ask: ["Which solution will meet the needs of the analysts without affecting production?", "Giải pháp nào đáp ứng nhu cầu phân tích mà không ảnh hưởng hệ thống chạy thật?"],
+    right: [["Load the data into Amazon Redshift and run the queries there.", "Nạp dữ liệu vào Amazon Redshift rồi chạy truy vấn ở đó.", "Redshift là kho dữ liệu, làm riêng cho truy vấn phân tích lớn chạy suốt ngày."]],
+    wrong: [
+      ["Run the queries on Amazon DynamoDB.", "Chạy các truy vấn trên Amazon DynamoDB.", "DynamoDB không nối bảng được."],
+      ["Increase the storage and the memory of the production RDS database.", "Tăng dung lượng và RAM của database RDS đang chạy thật.", "Truy vấn phân tích vẫn chạy trên hệ thống thật."],
+      ["Store the data in Amazon ElastiCache for Memcached.", "Để dữ liệu trong Amazon ElastiCache for Memcached.", "Cache key-value trong RAM, không chạy SQL nối bảng."],
+    ],
+    keys: [["complex queries that join large tables all day", "phân tích lớn, chạy đều → Redshift"], ["slow down the company's production", "phải tách phân tích ra khỏi hệ thống chạy thật"]],
+  },
+  {
+    id: "m47", w: 17, d: 3,
+    lines: [
+      ["A company builds a data lake in Amazon S3 and registers its tables in the AWS Glue Data Catalog.", "Một công ty dựng data lake trong Amazon S3 và khai các bảng trong AWS Glue Data Catalog."],
+      ["Data scientists may see all columns, but marketing users must not see the columns with personal data.", "Nhóm khoa học dữ liệu được xem mọi cột, nhưng nhóm tiếp thị không được thấy các cột có dữ liệu cá nhân."],
+      ["The company wants to manage these permissions in one place.", "Công ty muốn quản các quyền này ở một chỗ."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Grant column-level permissions with AWS Lake Formation.", "Cấp quyền tới từng cột bằng AWS Lake Formation.", "Lake Formation quản quyền của data lake tới từng bảng, từng cột."]],
+    wrong: [
+      ["Use S3 bucket policies to hide the columns.", "Dùng S3 bucket policy để giấu các cột.", "Bucket policy cho hoặc cấm cả file, không tới từng cột."],
+      ["Create a second copy of the data without the personal columns for marketing.", "Tạo bản dữ liệu thứ hai bỏ các cột cá nhân cho nhóm tiếp thị.", "Hai bản phải giữ đồng bộ, không phải quản quyền ở một chỗ."],
+      ["Use security groups to limit access to the columns.", "Dùng security group để giới hạn các cột.", "Security group lọc traffic mạng."],
+    ],
+    keys: [["must not see the columns", "quyền tới từng cột → Lake Formation"], ["data lake", "đúng chỗ của Lake Formation"]],
+  },
+  {
+    id: "m48", w: 13, d: 3,
+    lines: [
+      ["A company runs the same web application in the Singapore Region and the Frankfurt Region.", "Một công ty chạy cùng một ứng dụng web ở Region Singapore và Region Frankfurt."],
+      ["Each Region has its own Application Load Balancer.", "Mỗi Region có Application Load Balancer riêng."],
+      ["Each user should be sent to the Region that gives the fastest response.", "Mỗi người dùng nên được đưa tới Region phản hồi nhanh nhất."],
+    ],
+    ask: ["Which solution will meet this requirement?", "Giải pháp nào đáp ứng yêu cầu này?"],
+    right: [["Create Amazon Route 53 latency records for the two load balancers.", "Tạo latency record trong Route 53 cho hai load balancer.", "Route 53 chọn Region có độ trễ thấp nhất với từng người dùng."]],
+    wrong: [
+      ["Create Amazon Route 53 weighted records with equal weights.", "Tạo weighted record có trọng số bằng nhau.", "Chia đều, không quan tâm bên nào nhanh hơn."],
+      ["Create one Amazon Route 53 simple record for both load balancers.", "Tạo một simple record cho cả hai load balancer.", "Không chọn Region theo từng người dùng."],
+      ["Create a NAT gateway in each Region.", "Tạo NAT gateway ở từng Region.", "Để máy riêng tư ra internet, không dẫn đường cho người dùng."],
+    ],
+    keys: [["the fastest response", "→ latency routing"]],
+  },
+  {
+    id: "m49", w: 2, d: 3,
+    lines: [
+      ["A video processing job on Amazon EC2 writes a large amount of temporary data.", "Một việc xử lý video trên Amazon EC2 ghi ra rất nhiều dữ liệu tạm."],
+      ["The job needs the lowest possible disk latency and very high IOPS.", "Việc này cần độ trễ đĩa thấp nhất có thể và IOPS rất cao."],
+      ["The temporary data can be lost because the job creates it again when it starts.", "Dữ liệu tạm mất cũng được, vì lần chạy sau sẽ tạo lại."],
+    ],
+    ask: ["Which storage solution will meet these requirements?", "Giải pháp lưu trữ nào đáp ứng những yêu cầu này?"],
+    right: [["Instance store volumes on a storage optimized instance", "Instance store trên loại máy tối ưu lưu trữ", "Ổ gắn liền máy vật lý nên nhanh nhất, tắt máy là mất nhưng ở đây không sao."]],
+    wrong: [
+      ["Amazon EFS", "Amazon EFS", "Hệ thống file qua mạng, chậm hơn ổ gắn trong máy."],
+      ["Several Amazon EBS st1 volumes in a RAID 0 configuration", "Nhiều ổ Amazon EBS loại st1 ghép RAID 0", "Ghép lại thì thông lượng cao hơn, nhưng vẫn là HDD, IOPS thấp."],
+      ["Amazon S3 Standard", "Amazon S3 Standard", "Kho object gọi qua HTTP, không phải ổ đĩa."],
+    ],
+    keys: [["temporary data can be lost", "mất cũng được → instance store"], ["lowest possible disk latency", "ổ gắn liền máy là nhanh nhất"]],
+  },
+  {
+    id: "m50", w: 17, d: 3,
+    lines: [
+      ["A company has millions of product descriptions.", "Một công ty có hàng triệu mô tả sản phẩm."],
+      ["Customers need a search box that finds products even when they type part of a word or make small spelling mistakes.", "Khách cần ô tìm kiếm ra được sản phẩm dù chỉ gõ một phần chữ hoặc gõ sai chút ít."],
+      ["The results must appear in less than 1 second.", "Kết quả phải hiện ra trong chưa tới 1 giây."],
+    ],
+    ask: ["Which service will meet these requirements?", "Dịch vụ nào đáp ứng những yêu cầu này?"],
+    right: [["Amazon OpenSearch Service", "Amazon OpenSearch Service", "Làm riêng cho tìm kiếm toàn văn, chịu được gõ sai và trả lời rất nhanh."]],
+    wrong: [
+      ["Amazon Athena", "Amazon Athena", "Truy vấn file bằng SQL, mất vài giây, không hợp với ô tìm kiếm."],
+      ["Amazon Redshift", "Amazon Redshift", "Kho dữ liệu cho báo cáo lớn."],
+      ["Amazon ElastiCache for Memcached", "Amazon ElastiCache for Memcached", "Phải biết đúng key mới lấy được dữ liệu."],
+    ],
+    keys: [["type part of a word or make small spelling mistakes", "tìm kiếm toàn văn → OpenSearch"]],
+  },
+  {
+    id: "m51", w: 2, d: 3,
+    lines: [
+      ["A company runs an in-memory analytics application on a general purpose EC2 instance.", "Một công ty chạy ứng dụng phân tích trong RAM trên máy EC2 loại đa dụng."],
+      ["CPU usage is low, but the application uses all of the available memory and becomes slow.", "CPU dùng ít, nhưng ứng dụng ngốn hết RAM và trở nên chậm."],
+    ],
+    ask: ["Which change will improve the performance of the application?", "Thay đổi nào giúp ứng dụng nhanh hơn?"],
+    right: [["Move the application to a memory optimized instance type, such as the R family.", "Chuyển sang loại máy tối ưu bộ nhớ, như dòng R.", "Dòng R có nhiều RAM hơn so với cùng số CPU."]],
+    wrong: [
+      ["Move the application to a compute optimized instance type, such as the C family.", "Chuyển sang loại máy tối ưu tính toán, như dòng C.", "Thêm sức CPU, trong khi CPU đang rảnh."],
+      ["Move the application to a burstable instance type, such as the T family.", "Chuyển sang loại máy tăng tốc ngắn hạn, như dòng T.", "Hợp với việc nhẹ và thất thường, không giải quyết chuyện thiếu RAM."],
+      ["Attach a larger EBS volume to the instance.", "Gắn ổ EBS to hơn cho máy.", "Thêm chỗ trên đĩa, không thêm RAM."],
+    ],
+    keys: [["uses all of the available memory", "thiếu RAM → memory optimized (R)"], ["CPU usage is low", "→ loại compute optimized"]],
+  },
+  {
+    id: "m52", w: 10, d: 3,
+    lines: [
+      ["An AWS Lambda function resizes images and needs a lot of CPU.", "Một hàm Lambda đổi cỡ ảnh, cần nhiều CPU."],
+      ["The function has 128 MB of memory and takes 40 seconds for each image.", "Hàm có 128 MB bộ nhớ và mất 40 giây cho mỗi ảnh."],
+      ["The company wants each image to finish faster without changing the code.", "Công ty muốn mỗi ảnh xong nhanh hơn mà không sửa code."],
+    ],
+    ask: ["What should a solutions architect do?", "Nên làm gì?"],
+    right: [["Increase the memory setting of the function.", "Tăng mức bộ nhớ của hàm.", "Lambda cấp CPU theo mức bộ nhớ, nên tăng bộ nhớ là chạy nhanh hơn."]],
+    wrong: [
+      ["Increase the timeout of the function.", "Tăng thời gian chạy tối đa của hàm.", "Cho phép chạy lâu hơn, không nhanh hơn."],
+      ["Increase the reserved concurrency of the function.", "Tăng reserved concurrency của hàm.", "Cho nhiều ảnh chạy cùng lúc, mỗi ảnh vẫn mất 40 giây."],
+      ["Connect the function to a VPC.", "Nối hàm vào một VPC.", "Chỉ để gọi tài nguyên riêng tư trong VPC."],
+    ],
+    keys: [["needs a lot of CPU", "muốn thêm CPU cho Lambda → tăng memory"], ["without changing the code", "chỉ đổi cấu hình"]],
+  },
+
+  /* Chi phí */
+  {
+    id: "m53", w: 6, d: 4,
+    lines: [
+      ["A hospital must keep patient records for 10 years to meet regulations.", "Một bệnh viện phải giữ hồ sơ bệnh nhân 10 năm theo quy định."],
+      ["The records are almost never opened after the first 90 days.", "Sau 90 ngày đầu, hồ sơ gần như không ai mở."],
+      ["When an auditor asks for a record, the hospital has 24 hours to provide it.", "Khi kiểm toán viên hỏi một hồ sơ, bệnh viện có 24 giờ để đưa ra."],
+    ],
+    ask: ["Which solution will meet these requirements MOST cost-effectively?", "Giải pháp nào đáp ứng yêu cầu mà tiết kiệm nhất?"],
+    right: [["Use an S3 Lifecycle rule to move the records to S3 Glacier Deep Archive after 90 days.", "Dùng lifecycle rule chuyển hồ sơ sang S3 Glacier Deep Archive sau 90 ngày.", "Lớp rẻ nhất, lấy ra trong khoảng 12 giờ, kịp hạn 24 giờ."]],
+    wrong: [
+      ["Keep the records in S3 Standard for 10 years.", "Để hồ sơ trong S3 Standard suốt 10 năm.", "Trả giá cao cho dữ liệu gần như không mở."],
+      ["Use an S3 Lifecycle rule to move the records to S3 Standard-IA after 90 days.", "Dùng lifecycle rule chuyển hồ sơ sang S3 Standard-IA sau 90 ngày.", "Mở được ngay nhưng đắt hơn nhiều, mà đề không cần ngay."],
+      ["Use an S3 Lifecycle rule to move the records to S3 Glacier Instant Retrieval after 90 days.", "Dùng lifecycle rule chuyển hồ sơ sang S3 Glacier Instant Retrieval sau 90 ngày.", "Trả thêm tiền để mở trong mili giây, đề không cần."],
+    ],
+    keys: [["almost never opened", "→ nhóm Glacier"], ["24 hours to provide it", "chờ 12 giờ vẫn kịp → Deep Archive"]],
+  },
+  {
+    id: "m54", w: 19, d: 4,
+    lines: [
+      ["A stateless web application runs on EC2 instances in an Auto Scaling group.", "Một ứng dụng web không lưu trạng thái chạy trên các máy EC2 trong Auto Scaling group."],
+      ["The application always needs at least 4 instances, and traffic increases a lot during the day.", "Lúc nào ứng dụng cũng cần ít nhất 4 máy, và ban ngày lượng truy cập tăng nhiều."],
+      ["The application can handle the loss of some of the additional instances.", "Mất vài máy trong số máy thêm thì ứng dụng vẫn chịu được."],
+      ["The company wants to reduce costs and keep the minimum capacity safe.", "Công ty muốn giảm chi phí mà vẫn chắc chắn có đủ số máy tối thiểu."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Use a mixed instances policy with 4 On-Demand Instances as the base and Spot Instances for the rest.", "Dùng mixed instances policy: 4 máy On-Demand làm nền, phần còn lại là Spot.", "Phần nền không bị lấy lại, phần thêm thì được giá rẻ."]],
+    wrong: [
+      ["Use only Spot Instances for the whole group.", "Dùng toàn Spot Instances.", "AWS lấy lại máy thì có lúc không còn đủ 4 máy."],
+      ["Use only On-Demand Instances for the whole group.", "Dùng toàn On-Demand Instances.", "Chắc chắn nhưng đắt hơn mức cần."],
+      ["Use one large Reserved Instance without Auto Scaling.", "Dùng một máy Reserved to, bỏ Auto Scaling.", "Một máy hỏng là sập, lại không co giãn được."],
+    ],
+    keys: [["always needs at least 4 instances", "phần nền → On-Demand"], ["can handle the loss of some of the additional instances", "phần thêm → Spot"]],
+  },
+  {
+    id: "m55", w: 19, d: 4,
+    lines: [
+      ["A company runs a production Amazon RDS for MySQL database 24 hours a day.", "Một công ty chạy database Amazon RDS for MySQL thật, 24 giờ mỗi ngày."],
+      ["The company plans to use the same instance type for at least 3 years.", "Công ty định dùng cùng loại máy này ít nhất 3 năm."],
+      ["The company wants to reduce the cost of the database without changing the architecture.", "Công ty muốn giảm tiền database mà không đổi kiến trúc."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Buy a reserved DB instance for a 3-year term.", "Mua reserved DB instance kỳ hạn 3 năm.", "Chạy đều và không đổi loại máy thì cam kết trước là được giảm nhiều."]],
+    wrong: [
+      ["Run the database on Spot Instances.", "Chạy database trên Spot Instances.", "Amazon RDS không có Spot."],
+      ["Stop the database every night.", "Mỗi đêm tắt database.", "Database phải chạy 24 giờ."],
+      ["Buy an EC2 Instance Savings Plan for a 3-year term.", "Mua EC2 Instance Savings Plan kỳ hạn 3 năm.", "Gói này cho máy EC2, không áp cho RDS."],
+    ],
+    keys: [["24 hours a day", "chạy đều"], ["the same instance type for at least 3 years", "không đổi, lâu dài → reserved"]],
+  },
+  {
+    id: "m56", w: 8, d: 4,
+    lines: [
+      ["A development team uses an Amazon Aurora MySQL database for testing.", "Một nhóm lập trình dùng database Amazon Aurora MySQL để thử nghiệm."],
+      ["The database is used for a few hours on some days and is idle the rest of the time.", "Có ngày dùng vài giờ, còn lại để không."],
+      ["The usage is hard to predict, and the team does not want to start and stop the database by hand.", "Khó đoán lúc nào dùng, và nhóm không muốn tự bật tắt."],
+    ],
+    ask: ["Which solution will meet these requirements MOST cost-effectively?", "Giải pháp nào đáp ứng yêu cầu mà tiết kiệm nhất?"],
+    right: [["Move the database to Amazon Aurora Serverless v2.", "Chuyển database sang Amazon Aurora Serverless v2.", "Tự tăng giảm theo lượng dùng, để không lâu thì tự tạm dừng."]],
+    wrong: [
+      ["Buy reserved DB instances for 3 years.", "Mua reserved DB instance 3 năm.", "Trả tiền cả 3 năm cho thứ phần lớn thời gian để không."],
+      ["Move the database to a larger provisioned instance.", "Chuyển sang máy cố định to hơn.", "Tốn hơn, mà phần lớn thời gian không ai dùng."],
+      ["Add two Aurora Replicas to the database.", "Thêm hai Aurora Replica.", "Thêm máy đọc là thêm tiền."],
+    ],
+    keys: [["idle the rest of the time", "phần lớn thời gian để không"], ["hard to predict", "lúc dùng lúc không → Aurora Serverless"]],
+  },
+  {
+    id: "m57", w: 5, d: 4,
+    lines: [
+      ["EC2 instances in private subnets exchange many terabytes of data with Amazon S3 each month.", "Mỗi tháng, các máy EC2 ở private subnet trao đổi nhiều terabyte dữ liệu với Amazon S3."],
+      ["The traffic goes through a NAT gateway, and the data processing charges of the NAT gateway are high.", "Traffic đi qua NAT gateway, và phí xử lý dữ liệu của NAT gateway rất cao."],
+      ["The S3 buckets are in the same Region, and the instances must stay private.", "Các S3 bucket ở cùng Region, và các máy phải giữ riêng tư."],
+    ],
+    ask: ["Which solution will reduce the costs the MOST?", "Giải pháp nào giảm chi phí nhiều nhất?"],
+    right: [["Create a gateway VPC endpoint for Amazon S3 and add it to the route tables of the private subnets.", "Tạo gateway VPC endpoint cho Amazon S3 và thêm vào route table của các private subnet.", "Gateway endpoint miễn phí, traffic tới S3 không đi qua NAT gateway nữa."]],
+    wrong: [
+      ["Create a second NAT gateway.", "Tạo thêm một NAT gateway.", "Thêm NAT gateway là thêm tiền."],
+      ["Move the instances to a public subnet.", "Chuyển các máy sang public subnet.", "Đề bắt các máy phải giữ riêng tư."],
+      ["Create an interface VPC endpoint for Amazon S3 in every Availability Zone and send all S3 traffic through it.", "Tạo interface VPC endpoint cho Amazon S3 ở từng Availability Zone và cho mọi traffic S3 đi qua đó.", "Chạy được, nhưng interface endpoint tính tiền theo giờ và theo GB."],
+    ],
+    keys: [["data processing charges of the NAT gateway", "đưa traffic S3 ra khỏi NAT gateway"], ["in the same Region", "S3 cùng Region → gateway endpoint miễn phí"]],
+  },
+  {
+    id: "m58", w: 19, d: 4,
+    lines: [
+      ["A company wants to move a commercial database to Amazon EC2.", "Một công ty muốn chuyển một database thương mại lên Amazon EC2."],
+      ["The company already owns software licenses that are based on the number of physical cores.", "Công ty đã có sẵn giấy phép tính theo số core vật lý."],
+      ["The company must be able to see the physical cores of the server to meet the license terms.", "Để đúng điều khoản giấy phép, công ty phải xem được số core vật lý của máy chủ."],
+    ],
+    ask: ["Which solution will meet these requirements MOST cost-effectively?", "Giải pháp nào đáp ứng yêu cầu mà tiết kiệm nhất?"],
+    right: [["Use Amazon EC2 Dedicated Hosts.", "Dùng Amazon EC2 Dedicated Hosts.", "Thuê nguyên máy vật lý, xem được số core nên dùng lại được giấy phép cũ."]],
+    wrong: [
+      ["Use Dedicated Instances.", "Dùng Dedicated Instances.", "Máy riêng, nhưng không cho xem số core vật lý để tính giấy phép."],
+      ["Use Spot Instances.", "Dùng Spot Instances.", "Máy bị lấy lại bất cứ lúc nào, không hợp với database."],
+      ["Use On-Demand Instances and buy new licenses.", "Dùng On-Demand Instances và mua giấy phép mới.", "Tốn tiền mua lại thứ đã có."],
+    ],
+    keys: [["based on the number of physical cores", "giấy phép theo phần cứng → Dedicated Hosts"], ["already owns software licenses", "→ loại cách mua giấy phép mới"]],
+  },
+  {
+    id: "m59", w: 6, d: 4,
+    lines: [
+      ["A research center shares 300 TB of weather data in an Amazon S3 bucket.", "Một trung tâm nghiên cứu chia sẻ 300 TB dữ liệu thời tiết trong một S3 bucket."],
+      ["Many companies with their own AWS accounts download the data, and the research center pays high data transfer costs.", "Nhiều công ty có tài khoản AWS riêng tải dữ liệu về, còn trung tâm phải trả tiền truyền dữ liệu rất cao."],
+      ["The research center wants the companies to pay for their own downloads.", "Trung tâm muốn công ty nào tải thì công ty đó trả tiền."],
+    ],
+    ask: ["What should a solutions architect do to meet this requirement?", "Nên làm gì để đáp ứng yêu cầu này?"],
+    right: [["Enable Requester Pays on the bucket.", "Bật Requester Pays cho bucket.", "Ai gửi request thì tài khoản AWS của người đó trả tiền tải."]],
+    wrong: [
+      ["Enable S3 Transfer Acceleration on the bucket.", "Bật S3 Transfer Acceleration cho bucket.", "Để truyền nhanh hơn, chủ bucket còn tốn thêm."],
+      ["Move the data to S3 Glacier Deep Archive.", "Chuyển dữ liệu sang S3 Glacier Deep Archive.", "Rẻ khi lưu, nhưng phải chờ mới tải được, và trung tâm vẫn trả tiền tải."],
+      ["Create an IAM user for each company.", "Tạo IAM user cho từng công ty.", "Quản được ai vào, không đổi người trả tiền."],
+    ],
+    keys: [["pay for their own downloads", "người tải trả tiền → Requester Pays"]],
+  },
+  {
+    id: "m60", w: 19, d: 4,
+    lines: [
+      ["A company runs the projects of five departments in one AWS account.", "Một công ty chạy dự án của năm phòng ban trong một tài khoản AWS."],
+      ["The finance team needs to see the cost of each department every month.", "Mỗi tháng, đội tài chính cần xem từng phòng ban tốn bao nhiêu."],
+    ],
+    ask: ["Which solution will meet this requirement with the LEAST operational overhead?", "Giải pháp nào đáp ứng yêu cầu mà tốn ít công vận hành nhất?"],
+    right: [["Tag the resources by department, activate the tag for cost allocation, and use AWS Cost Explorer.", "Gắn thẻ tài nguyên theo phòng ban, bật thẻ đó làm cost allocation tag rồi xem bằng AWS Cost Explorer.", "Có thẻ thì Cost Explorer chia tiền theo từng phòng ban."]],
+    wrong: [
+      ["Ask each department to estimate its costs.", "Nhờ từng phòng ban ước lượng chi phí.", "Chỉ là phỏng đoán."],
+      ["Create an AWS Budgets alert for the total cost of the account.", "Tạo cảnh báo AWS Budgets cho tổng chi phí tài khoản.", "Cho biết tổng tiền, không chia theo phòng ban."],
+      ["Calculate the costs from Amazon CloudWatch CPU metrics.", "Tính chi phí từ chỉ số CPU của Amazon CloudWatch.", "CPU cho biết máy bận hay rảnh, không cho biết tiền."],
+    ],
+    keys: [["the cost of each department", "chia tiền theo nhóm → cost allocation tag"]],
+  },
+  {
+    id: "m61", w: 10, d: 4,
+    lines: [
+      ["A small web API runs on two EC2 instances all day.", "Một web API nhỏ chạy trên hai máy EC2 suốt cả ngày."],
+      ["The API receives about 500 requests per day, and each request takes less than 1 second.", "API nhận khoảng 500 request mỗi ngày, mỗi request chưa tới 1 giây."],
+      ["The company wants to reduce costs and stop patching servers.", "Công ty muốn giảm chi phí và thôi phải vá máy chủ."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Move the API to Amazon API Gateway and AWS Lambda.", "Chuyển API sang Amazon API Gateway và AWS Lambda.", "Trả tiền theo lượt gọi, 500 lượt mỗi ngày gần như không tốn gì."]],
+    wrong: [
+      ["Buy Reserved Instances for the two servers.", "Mua Reserved Instances cho hai máy.", "Rẻ hơn một chút, nhưng vẫn trả tiền cả ngày và vẫn phải vá máy."],
+      ["Move the API to one larger EC2 instance.", "Chuyển API sang một máy EC2 to hơn.", "Vẫn trả tiền cả ngày, vẫn phải vá máy."],
+      ["Run the API on an Amazon EKS cluster with three nodes.", "Chạy API trên cụm Amazon EKS có ba máy.", "Nhiều máy hơn, nhiều việc quản hơn."],
+    ],
+    keys: [["about 500 requests per day", "rất ít request → trả theo lượt"], ["stop patching servers", "→ serverless"]],
+  },
+  {
+    id: "m62", w: 7, d: 4,
+    lines: [
+      ["A company stores 50 TB of files in Amazon EFS.", "Một công ty lưu 50 TB file trong Amazon EFS."],
+      ["Most files are not opened again after 30 days, but users must still find them in the same file system.", "Phần lớn file sau 30 ngày không ai mở lại, nhưng người dùng vẫn phải thấy chúng trong hệ thống file đó."],
+      ["The company wants to reduce storage costs without changing the application.", "Công ty muốn giảm tiền lưu trữ mà không sửa ứng dụng."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Enable EFS lifecycle management to move files to the Infrequent Access storage class after 30 days.", "Bật lifecycle của EFS để chuyển file sang lớp Infrequent Access sau 30 ngày.", "File vẫn nằm chỗ cũ, chỉ là được tính giá rẻ hơn."]],
+    wrong: [
+      ["Write a script that moves files older than 30 days to Amazon S3 Glacier Flexible Retrieval every night.", "Viết script mỗi đêm chuyển file cũ hơn 30 ngày sang Amazon S3 Glacier Flexible Retrieval.", "File không còn trong hệ thống file đó, ứng dụng phải sửa."],
+      ["Copy the files to Amazon EBS volumes.", "Chép file sang các ổ Amazon EBS.", "Ổ EBS không dùng chung được như EFS."],
+      ["Delete all files that are older than 30 days.", "Xoá mọi file cũ hơn 30 ngày.", "Người dùng vẫn cần các file đó."],
+    ],
+    keys: [["not opened again after 30 days", "ít mở → lớp Infrequent Access"], ["without changing the application", "file phải ở nguyên chỗ cũ"]],
+  },
+  {
+    id: "m63", w: 6, d: 4,
+    lines: [
+      ["A company turned on versioning for an Amazon S3 bucket one year ago.", "Một năm trước, một công ty bật versioning cho một S3 bucket."],
+      ["The bucket holds 2 TB of current files, but the company pays for 20 TB of storage.", "Bucket có 2 TB file hiện hành, nhưng công ty đang trả tiền cho 20 TB."],
+      ["The company needs to keep old versions for only 30 days.", "Công ty chỉ cần giữ bản cũ trong 30 ngày."],
+    ],
+    ask: ["Which solution will reduce the costs with the LEAST operational overhead?", "Giải pháp nào giảm chi phí mà tốn ít công vận hành nhất?"],
+    right: [["Create an S3 Lifecycle rule that deletes noncurrent versions after 30 days.", "Tạo lifecycle rule xoá các bản cũ sau 30 ngày.", "Bản cũ quá hạn tự biến mất, file hiện hành không bị đụng tới."]],
+    wrong: [
+      ["Suspend versioning on the bucket.", "Tạm ngừng versioning của bucket.", "Không sinh thêm bản cũ, nhưng các bản cũ đang có vẫn tính tiền."],
+      ["Move the current files to S3 Standard-IA.", "Chuyển file hiện hành sang S3 Standard-IA.", "Phần tốn tiền là các bản cũ, không phải file hiện hành."],
+      ["Delete the old versions by hand each month.", "Mỗi tháng xoá bản cũ bằng tay.", "Làm tay, dễ sót."],
+    ],
+    keys: [["pays for 20 TB of storage", "18 TB kia là các bản cũ"], ["keep old versions for only 30 days", "→ lifecycle xoá noncurrent versions"]],
+  },
+  {
+    id: "m64", w: 19, d: 4,
+    lines: [
+      ["A company will run a new application on Amazon EC2 for a marketing event that lasts 3 weeks.", "Một công ty sẽ chạy ứng dụng mới trên Amazon EC2 cho một đợt quảng bá dài 3 tuần."],
+      ["The application cannot be interrupted, and the traffic is hard to predict.", "Ứng dụng không được ngắt giữa chừng, và lượng truy cập khó đoán."],
+      ["The company will shut down the application after the event.", "Xong đợt này, công ty sẽ tắt ứng dụng."],
+    ],
+    ask: ["Which solution will meet these requirements MOST cost-effectively?", "Giải pháp nào đáp ứng yêu cầu mà tiết kiệm nhất?"],
+    right: [["Use On-Demand Instances in an Auto Scaling group.", "Dùng On-Demand Instances trong Auto Scaling group.", "Không cam kết, không bị ngắt, đông thì thêm máy, vắng thì bớt."]],
+    wrong: [
+      ["Buy Reserved Instances for 1 year with no upfront payment.", "Mua Reserved Instances 1 năm, không trả trước.", "Cam kết một năm cho việc ba tuần."],
+      ["Use only Spot Instances.", "Chỉ dùng Spot Instances.", "Có thể bị lấy lại máy giữa chừng, đề không cho phép."],
+      ["Buy a 3-year Compute Savings Plan.", "Mua Compute Savings Plan 3 năm.", "Trả tiền ba năm cho việc ba tuần."],
+    ],
+    keys: [["lasts 3 weeks", "ngắn hạn → không cam kết"], ["cannot be interrupted", "→ loại Spot"]],
+  },
+  {
+    id: "m65", w: 9, d: 4,
+    lines: [
+      ["A company uses an Amazon DynamoDB table in on-demand mode.", "Một công ty dùng bảng DynamoDB ở chế độ on-demand."],
+      ["After one year, the traffic is steady and easy to predict.", "Sau một năm, lượng truy cập đã đều và dễ đoán."],
+      ["The company wants to reduce the cost of the table without affecting performance.", "Công ty muốn giảm tiền của bảng mà không ảnh hưởng hiệu năng."],
+    ],
+    ask: ["Which solution will meet these requirements?", "Giải pháp nào đáp ứng những yêu cầu này?"],
+    right: [["Switch the table to provisioned capacity mode with auto scaling.", "Chuyển bảng sang provisioned capacity, bật auto scaling.", "Tải đều và biết trước thì đặt sẵn công suất rẻ hơn trả theo từng lượt."]],
+    wrong: [
+      ["Add a DynamoDB Accelerator (DAX) cluster.", "Thêm cụm DynamoDB Accelerator (DAX).", "Thêm một cụm máy phải trả tiền theo giờ."],
+      ["Enable global tables in a second Region.", "Bật global tables ở Region thứ hai.", "Thêm Region là thêm tiền."],
+      ["Move the table to an Amazon RDS Multi-AZ database on a reserved instance.", "Chuyển bảng sang database Amazon RDS Multi-AZ mua dạng reserved.", "Phải viết lại ứng dụng, chưa chắc rẻ hơn."],
+    ],
+    keys: [["steady and easy to predict", "→ provisioned capacity"], ["on-demand mode", "trả theo lượt, hợp khi tải thất thường"]],
+  },
+];
