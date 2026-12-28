@@ -3,8 +3,10 @@ import { WEEKS, wordById, serviceById, lessonByN, tableById } from "./data.js";
 import { SAMPLE } from "../data/doc-de.js";
 import * as store from "./store.js";
 import { shuffle } from "./quiz.js";
-import { say, hush } from "./speak.js";
-import { main, esc, tuck, bubble, closeBtn, on, onControl, show, toTop } from "./ui.js";
+import { hush } from "./speak.js";
+import { unitsOf } from "./gloss.js";
+import { english, wordOf } from "./english.js";
+import { main, esc, bubble, closeBtn, on, onControl, show, toTop } from "./ui.js";
 import { wordRow, wordCard, lessonsPage, lessonPage, study, readingPage, readingQuestion, lookup } from "./words.js";
 import { serviceRow, serviceCard, servicesPage, studyCards, tablesPage, tablePage } from "./services.js";
 import { nextTask, weekMap, planPage, weekPage } from "./plan.js";
@@ -25,16 +27,17 @@ function lessonRow() {
   const next = store.nextLesson();
   const today = store.lessonsDoneOn(store.isoDay());
   const draft = store.anyDraft();
-  const name = (n) => `Buổi ${n}: ${esc(lessonByN.get(n).title)}`;
-  if (draft) return { title: name(draft.n), note: "Đang học dở", href: `#/hoc/${draft.n}`, action: "Học tiếp" };
+  const name = (n) => lessonByN.get(n).name;
+  const full = (n) => `${name(n)}: ${esc(lessonByN.get(n).title)}`;
+  if (draft) return { title: full(draft.n), note: "Đang học dở", href: `#/hoc/${draft.n}`, action: "Học tiếp" };
   if (today.length) {
     return {
-      done: true, title: `Đã học buổi ${today.join(", ")}`,
+      done: true, title: `Đã học ${today.map((n) => name(n).toLowerCase()).join(", ")}`,
       note: next ? "Còn sức thì học thêm, không thì mai học tiếp" : "Đã đi hết các buổi tiếng Anh",
-      href: next && `#/hoc/${next}`, action: `Học buổi ${next}`,
+      href: next && `#/hoc/${next}`, action: "Học thêm",
     };
   }
-  if (next) return { title: name(next), note: "10 từ và 1 câu đọc đề, khoảng 15 phút", href: `#/hoc/${next}`, action: "Học" };
+  if (next) return { title: full(next), note: lessonByN.get(next).pattern ? "10 chữ nền, 1 mẫu câu, 1 câu đọc dễ, khoảng 15 phút" : "10 từ và 1 câu đọc đề, khoảng 15 phút", href: `#/hoc/${next}`, action: "Học" };
   return { done: true, title: "Đã học hết phần tiếng Anh", note: "Giờ chỉ cần ôn mỗi ngày", href: "#/de", action: "Đọc đề" };
 }
 
@@ -65,24 +68,25 @@ function rowsHtml(rows) {
 }
 
 function samplePassage() {
-  const next = store.nextLesson();
-  const ids = [...new Set(SAMPLE.parts.filter(Array.isArray).map(([, id]) => id))];
-  const lit = ids.filter(store.knows).length;
-  const soon = next ? ids.filter((id) => wordById.get(id).n === next).length : 0;
-  const text = tuck(SAMPLE.parts.map((p) => {
-    if (!Array.isArray(p)) return esc(p);
-    return store.knows(p[1])
-      ? `<button type="button" class="lit" data-act="gloss" data-id="${p[1]}"><mark>${esc(p[0])}</mark></button>`
-      : esc(p[0]);
-  }).join(""));
-  let note = "Bấm vào chữ đã sáng để xem lại nghĩa.";
-  if (!lit) note = "Học tiếng Anh tới đâu, đoạn này sáng tới đó.";
-  if (soon) note += ` Buổi ${next} làm sáng thêm ${soon} cụm.`;
+  const next = lessonByN.get(store.nextLesson());
+  const units = unitsOf(SAMPLE.text).map((u) => ({ ...u, word: wordOf(u.key) })).filter((u) => u.word);
+  const lit = units.filter((u) => store.knows(u.word.id));
+  const soon = next ? units.filter((u) => u.word.n === next.n).length : 0;
+  // Hai chữ sáng đứng liền nhau thì tô chung một nét.
+  const marks = [];
+  for (const u of lit) {
+    const last = marks.at(-1);
+    if (last && SAMPLE.text.slice(last[1], u.at) === " ") last[1] = u.end;
+    else marks.push([u.at, u.end]);
+  }
+  let note = "Chữ nào chưa nhớ thì chạm vào để xem nghĩa.";
+  if (!lit.length) note = "Học tiếng Anh tới đâu, đoạn này sáng tới đó.";
+  if (soon) note += ` ${next.name} làm sáng thêm ${soon} chỗ.`;
   return `
     <section class="sheet sample">
-      <header><h2>Đoạn đề mẫu</h2><p>Đã sáng ${lit}/${ids.length} cụm</p></header>
-      <p class="passage" lang="en">${text}</p>
-      <p class="gloss" aria-live="polite">${note}</p>
+      <header><h2>Đoạn đề mẫu</h2><p>Đã sáng ${lit.length}/${units.length} chỗ</p></header>
+      <p class="passage plain" lang="en">${english(SAMPLE.text, { marks })}</p>
+      <p class="note">${note}</p>
       <button type="button" class="link" data-act="sample-vi" aria-expanded="false">Dịch cả đoạn</button>
       <p class="ex-vi" hidden>${esc(SAMPLE.vi)}</p>
     </section>`;
@@ -131,11 +135,6 @@ function home() {
 
   const out = main.querySelector(".keep-out");
   on.acts = {
-    gloss: (el) => {
-      const w = wordById.get(el.dataset.id);
-      main.querySelector(".gloss").innerHTML = `<b lang="en">${esc(w.en)}</b>: ${esc(w.vi)}`;
-      say(w.en);
-    },
     "sample-vi": (el) => {
       const vi = el.nextElementSibling;
       vi.hidden = !vi.hidden;
@@ -171,7 +170,7 @@ function home() {
 /* ---------- Ôn thẻ đến hạn: từ tiếng Anh và dịch vụ ---------- */
 
 const DECKS = {
-  words: { get: (id) => wordById.get(id), row: wordRow, card: (w, open) => wordCard(w, `Buổi ${w.n}`, open) },
+  words: { get: (id) => wordById.get(id), row: wordRow, card: (w, open) => wordCard(w, lessonByN.get(w.n).name, open) },
   svc: { get: (id) => serviceById.get(id), row: serviceRow, card: (s, open) => serviceCard(s, `Tuần ${s.w}`, open) },
 };
 

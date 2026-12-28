@@ -188,7 +188,7 @@ export function examRoom() {
   show(`
     <a class="back" href="#/luyen">Luyện đề</a>
     <h1>Phòng thi thử</h1>
-    <p class="lead">Trong lúc làm không có bản dịch và không báo đúng sai, giống thi thật. Nộp bài xong mới xem được giải thích. Rời trang giữa chừng thì đồng hồ dừng, quay lại làm tiếp được.</p>
+    <p class="lead">Trong lúc làm không có nghĩa dưới chữ, không có bản dịch, không báo đúng sai, giống thi thật. Nộp bài xong mới xem được giải thích. Rời trang giữa chừng thì đồng hồ dừng, quay lại làm tiếp được.</p>
     ${live ? `
       <section class="block">
         <h2>Bài đang làm dở</h2>
@@ -263,9 +263,9 @@ export function sitExam() {
     show(`
       ${bar()}
       <div class="exam">
-        ${questionText(s.q)}
+        ${questionText(s.q, { bare: true })}
         <div class="tools"><button type="button" class="chip" data-act="flag" aria-pressed="${flagged(s)}">Đánh dấu xem lại</button></div>
-        ${optionList(s.options, s.picks)}
+        ${optionList(s.options, s.picks, { bare: true })}
         <div class="dock">
           <button type="button" class="btn quiet" data-act="prev" ${live.i ? "" : "disabled"}>Trước</button>
           <button type="button" class="btn grow" data-act="next">${live.i === total - 1 ? "Xem lại bài" : "Câu tiếp theo"}</button>

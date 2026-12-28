@@ -7,7 +7,9 @@ Mở để học: https://doanhdd0210.github.io/saa-english/
 Trên trang có:
 
 - Lộ trình 26 tuần: mỗi tuần xem gì, tự làm gì trên AWS, làm xong phải xoá gì để khỏi tốn tiền.
-- 35 buổi tiếng Anh, 350 từ hay gặp trong đề, mỗi buổi kèm một câu tập đọc đề.
+- 55 buổi tiếng Anh, 550 từ: 20 buổi chữ nền cho người gần như chưa biết gì, rồi 35 buổi từ hay gặp trong đề. Buổi nào cũng có một câu tập đọc.
+- Nghĩa ghi ngay dưới từng chữ trong mọi câu tiếng Anh. Chạm vào chữ để xem kỹ hơn và nghe đọc. Từ nào ôn mà nhớ chắc rồi thì tự hết ghi nghĩa.
+- Chỗ dán câu đề lấy ở nơi khác vào để xem nghĩa từng chữ.
 - 118 thẻ dịch vụ và 31 bảng so sánh những thứ hay nhầm.
 - 76 câu luyện theo tuần, một đề thi thử 65 câu có bấm giờ, sổ câu sai.
 
@@ -25,7 +27,7 @@ Rồi mở http://localhost:4620.
 
 ## Ba điều cần nhớ khi sửa dữ liệu
 
-1. Mã chép tiến độ sang máy khác đi theo thứ tự trong dữ liệu. Vì vậy từ, dịch vụ, bảng so sánh và câu hỏi mới phải thêm vào cuối, đừng chèn giữa, đừng đổi chỗ, đừng xoá.
+1. Mã chép tiến độ sang máy khác đi theo thứ tự trong dữ liệu. Vì vậy dịch vụ, bảng so sánh và câu hỏi mới phải thêm vào cuối, đừng chèn giữa, đừng đổi chỗ, đừng xoá. Buổi tiếng Anh thì đi theo số `n`: buổi mới lấy số lớn hơn mọi buổi đang có, còn học trước hay sau là do thứ tự trong `PHASES` của `js/data.js`.
 2. Đổi bất kỳ file nào thì tăng số ở `CACHE` trong `sw.js`. Thêm file mới thì ghi thêm vào `FILES`, không thì mất mạng sẽ không mở được.
 3. File dữ liệu mới phải được nối vào `js/data.js` hoặc `js/bank.js`.
 
@@ -59,6 +61,26 @@ Rồi mở http://localhost:4620.
   },
 }
 ```
+
+Buổi chữ nền (`data/chang-nen.js`) có thêm một mẫu câu:
+
+```js
+pattern: {
+  title: "Ai + làm gì",
+  note: "Giải thích ngắn.",
+  lines: [["Câu tiếng Anh.", "Bản dịch."]],
+},
+```
+
+### Nghĩa từng chữ: `data/nghia.js`
+
+Mỗi dòng là một chữ hoặc một cụm, đầu file có ghi đủ các ký hiệu:
+
+```
+bucket, buckets = thùng chứa file | nơi chứa file trong Amazon S3
+```
+
+Trước dấu `=` là các dạng của chữ, tên riêng thì viết đúng chữ hoa. Sau đó là nghĩa ngắn hiện ở dưới chữ, sau dấu `|` là phần chỉ hiện khi chạm vào. Dạng thêm đuôi đều đặn như -s, -ed, -ing thì trang tự hiểu, không cần ghi. Viết câu mới mà có chữ lạ thì thêm vào đây, không thì người học chạm vào chỉ thấy báo là chưa có.
 
 ### Câu luyện và đề thi thử: `data/luyen-*.js`, `data/de-thu-*.js`
 

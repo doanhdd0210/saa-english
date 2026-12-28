@@ -4,7 +4,8 @@ import * as store from "./store.js";
 import { shuffle } from "./quiz.js";
 import { toIndex, search } from "./search.js";
 import { quickPick } from "./question.js";
-import { main, esc, sayBtn, closeBtn, cue, bubble, markOf, on, onControl, show, toTop } from "./ui.js";
+import { english, glossChip } from "./english.js";
+import { main, esc, sayBtn, closeBtn, cue, bubble, markOf, more, on, onControl, show, toTop } from "./ui.js";
 
 const TAB = "dich-vu";
 const BATCH = 7; // số thẻ mới mỗi lượt
@@ -25,15 +26,19 @@ export const serviceRow = (s) => `
         <span class="w-en" lang="en">${esc(s.name)}</span>
         <span class="w-vi">${esc(s.what)}</span>
       </summary>
-      <div class="w-more">
-        <p class="ex" lang="en">${esc(s.cue)}</p>
-        <p class="ex-vi">${esc(s.cueVi)}</p>
-        ${cue(s.hint, "Cách nhớ")}
-        <p class="note">${LEVELS[s.level]}. Học ở <a href="#/lo-trinh/${s.w}">tuần ${s.w}</a>.</p>
-      </div>
+      <div class="w-more" data-more="service" data-id="${s.id}"></div>
     </details>
     ${sayBtn(s.name)}
   </li>`;
+
+more.service = ({ id }) => {
+  const s = serviceById.get(id);
+  return `
+    <p class="ex" lang="en">${english(s.cue)}</p>
+    <p class="ex-vi">${esc(s.cueVi)}</p>
+    ${cue(s.hint, "Cách nhớ")}
+    <p class="note">${LEVELS[s.level]}. Học ở <a href="#/lo-trinh/${s.w}">tuần ${s.w}</a>.</p>`;
+};
 
 // Mặt thẻ của một dịch vụ. Chưa mở thì chỉ thấy yêu cầu, phải tự nhớ ra tên, giống lúc đọc đề.
 export const serviceCard = (s, corner, open = true) => `
@@ -42,10 +47,11 @@ export const serviceCard = (s, corner, open = true) => `
     ${open
       ? `<h1 class="term is-name" lang="en">${esc(s.name)} ${sayBtn(s.name)}</h1><p class="mean">${esc(s.what)}</p>`
       : `<h1 class="term is-name">Dịch vụ nào?</h1>`}
-    <p class="ex" lang="en">${esc(s.cue)} ${sayBtn(s.cue)}</p>
+    <p class="ex" lang="en">${english(s.cue)} ${sayBtn(s.cue)}</p>
     ${open ? `<p class="ex-vi">${esc(s.cueVi)}</p>` : ""}
   </article>
-  ${open ? cue(s.hint, "Cách nhớ") : ""}`;
+  ${open ? cue(s.hint, "Cách nhớ") : ""}
+  <div class="tools">${glossChip()}</div>`;
 
 const INDEX = toIndex(SERVICES, (s) => ({ en: s.name, vi: s.what, hint: `${s.hint} ${s.cueVi}` }));
 
@@ -131,7 +137,7 @@ export function studyCards(n) {
       page,
       head: (picked) => `
         ${meterBar((batch.length + Object.keys(first).length) / steps, `câu ${i + 1}/${queue.length}`, exit)}
-        <section class="prompt"><p class="todo">Dịch vụ nào hợp với yêu cầu này?</p><h1 class="gap" lang="en">${esc(s.cue)}</h1>${picked ? `<p class="ex-vi">${esc(s.cueVi)}</p>` : ""}</section>`,
+        <section class="prompt"><p class="todo">Dịch vụ nào hợp với yêu cầu này?</p><h1 class="gap" lang="en">${english(s.cue)}</h1>${picked ? `<p class="ex-vi">${esc(s.cueVi)}</p>` : ""}</section>`,
       options: shuffle([s, ...rivals(s)]).map((o) => ({ id: o.id, text: o.name })),
       answer: s.id,
       explain: (id) => {
@@ -191,7 +197,7 @@ const pairs = (t, missed = []) => `
   <ul class="pairs">${t.rows.map((r) => `
     <li>
       <h2><span lang="en">${esc(r.name)}</span>${missed.includes(r.name) ? ' <span class="bad">vừa nhầm</span>' : ""}</h2>
-      <div><p>${esc(r.when)}</p><p class="ex" lang="en">${esc(r.cue)}</p><p class="ex-vi">${esc(r.cueVi)}</p></div>
+      <div><p>${esc(r.when)}</p><p class="ex" lang="en">${english(r.cue)}</p><p class="ex-vi">${esc(r.cueVi)}</p></div>
     </li>`).join("")}</ul>`;
 
 export function tablePage(id) {
@@ -222,7 +228,7 @@ function tryTable(t) {
       page,
       head: (picked) => `
         ${meterBar((i + (picked ? 1 : 0)) / queue.length, `câu ${i + 1}/${queue.length}`, `#/so-sanh/${t.id}`)}
-        <section class="prompt"><p class="todo">Chọn cái nào?</p><h1 class="gap" lang="en">${esc(row.cue)}</h1>${picked ? `<p class="ex-vi">${esc(row.cueVi)}</p>` : ""}</section>`,
+        <section class="prompt"><p class="todo">Chọn cái nào?</p><h1 class="gap" lang="en">${english(row.cue)}</h1>${picked ? `<p class="ex-vi">${esc(row.cueVi)}</p>` : ""}</section>`,
       options: t.rows.map((r) => ({ id: r.name, text: r.name })),
       answer: row.name,
       explain: (name) => {

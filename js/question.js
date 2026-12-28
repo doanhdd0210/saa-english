@@ -1,6 +1,7 @@
 // Các kiểu câu hỏi: chọn nhanh một đáp án ngắn, và câu dài kiểu đề thi.
-import { main, esc, tuck, bubble, show, on, onControl, LETTERS } from "./ui.js";
+import { main, esc, bubble, show, on, onControl, LETTERS } from "./ui.js";
 import { shuffle } from "./quiz.js";
+import { english, glossChip } from "./english.js";
 
 const pickedBy = (e, letters) => {
   if (e.key.length !== 1) return -1;
@@ -58,40 +59,41 @@ export function togglePick(picks, at, need) {
   return [...(picks.length < need ? picks : picks.slice(0, -1)), at];
 }
 
-// Tô các cụm từ khoá trong một câu của đề.
-function markKeys(text, keys) {
-  const hits = keys
-    .map(([phrase]) => [text.indexOf(phrase), phrase])
-    .filter(([at]) => at >= 0)
-    .sort((a, b) => a[0] - b[0]);
-  let out = "";
-  let from = 0;
-  for (const [at, phrase] of hits) {
-    if (at < from) continue;
-    out += `${esc(text.slice(from, at))}<mark>${esc(phrase)}</mark>`;
-    from = at + phrase.length;
-  }
-  return tuck(out + esc(text.slice(from)));
+// Chỗ nằm của các cụm từ khoá trong một câu của đề. Hai cụm chồng lên nhau thì lấy cụm đứng trước.
+function keyMarks(text, keys) {
+  let free = 0;
+  return keys
+    .map(([phrase]) => [text.indexOf(phrase), text.indexOf(phrase) + phrase.length])
+    .filter(([from]) => from >= 0)
+    .sort((a, b) => a[0] - b[0])
+    .filter(([from, to]) => from >= free && (free = to));
 }
 
-// openVi: các câu đang mở bản dịch. Không truyền vào thì không có nút dịch, như lúc thi thật.
-export const questionText = (q, { openVi = null, marked = false, done = false } = {}) => `
+// openVi: các câu đang mở bản dịch, không truyền vào thì không có nút dịch.
+// bare: chỉ có chữ, không ghi nghĩa và không chạm được, như lúc thi thật.
+export const questionText = (q, { openVi = null, marked = false, done = false, bare = false } = {}) => `
   <article class="sheet question">${[...q.lines, q.ask].map(([text, vi], i) => {
     const open = done || openVi?.has(i);
     const button = openVi && !done ? ` <button type="button" class="tr" data-act="line" data-i="${i}" aria-expanded="${open}">dịch</button>` : "";
     return `<div class="line ${i === q.lines.length ? "is-ask" : ""}">
-      <p lang="en">${marked || done ? markKeys(text, q.keys) : esc(text)}${button}</p>
+      <p lang="en">${bare ? esc(text) : english(text, { marks: marked || done ? keyMarks(text, q.keys) : [] })}${button}</p>
       ${open ? `<p class="ex-vi">${esc(vi)}</p>` : ""}
     </div>`;
   }).join("")}</article>`;
 
-export const optionList = (options, picks, { showVi = false, done = false } = {}) => `
+// Chưa chấm thì chạm vào đâu cũng là chọn đáp án, và tên dịch vụ không ghi nghĩa vì dễ lộ đáp án.
+export const optionList = (options, picks, { showVi = false, done = false, bare = false } = {}) => `
   <ul class="opts">${options.map((o, i) => {
     const mine = picks.includes(o.at);
-    const state = done ? (o.ok ? "is-ok" : mine ? "is-no" : "") : mine ? "is-done" : "";
-    return `<li><button type="button" class="opt ${state}" data-act="pick" data-i="${i}" aria-pressed="${mine}" ${done ? "disabled" : ""}>
+    const vi = (showVi || done) && o.vi !== o.text ? `<span class="opt-vi">${esc(o.vi)}</span>` : "";
+    if (done) {
+      const state = o.ok ? "is-ok" : mine ? "is-no" : "";
+      return `<li class="opt ${state}">${bubble(LETTERS[i], state)}<span><span lang="en">${english(o.text)}</span>${vi}<span class="opt-why">${esc(o.why)}</span></span></li>`;
+    }
+    const state = mine ? "is-done" : "";
+    return `<li><button type="button" class="opt ${state}" data-act="pick" data-i="${i}" aria-pressed="${mine}">
       ${bubble(LETTERS[i], state)}
-      <span><span lang="en">${esc(o.text)}</span>${(showVi || done) && o.vi !== o.text ? `<span class="opt-vi">${esc(o.vi)}</span>` : ""}${done ? `<span class="opt-why">${esc(o.why)}</span>` : ""}</span>
+      <span><span lang="en">${bare ? esc(o.text) : english(o.text, { names: false, tap: false })}</span>${vi}</span>
     </button></li>`;
   }).join("")}</ul>`;
 
@@ -99,7 +101,7 @@ export const signs = (q, right, { title = right ? "Đúng" : "Chưa đúng", mor
   <section class="verdict ${right ? "is-ok" : "is-no"}" aria-live="polite">
     <h2>${title}</h2>
     <h3>Cách nhận biết</h3>
-    <ul class="signs">${q.keys.map(([phrase, note]) => `<li><mark lang="en">${esc(phrase)}</mark> <span>${esc(note)}</span></li>`).join("")}</ul>
+    <ul class="signs">${q.keys.map(([phrase, note]) => `<li><span class="plain" lang="en">${english(phrase, { marks: [[0, phrase.length]] })}</span> <span>${esc(note)}</span></li>`).join("")}</ul>
     ${more}
   </section>`;
 
@@ -119,8 +121,9 @@ export function askQuestion(q, mount, { after, more = "", onCheck, onNext }) {
       ${questionText(q, { openVi, marked, done })}
       ${done ? signs(q, isRight(q, picks), { more }) : `
         <div class="tools">
-          <button type="button" class="chip" data-act="keys" aria-pressed="${marked}">Tô từ khoá</button>
-          <button type="button" class="chip" data-act="all-vi" aria-pressed="${allVi}">Dịch cả đề</button>
+          ${glossChip()}
+          <button type="button" class="chip is-switch" data-act="keys" aria-pressed="${marked}">Tô từ khoá</button>
+          <button type="button" class="chip is-switch" data-act="all-vi" aria-pressed="${allVi}">Dịch cả đề</button>
         </div>`}
       ${optionList(options, picks, { showVi: allVi, done })}
       <div class="dock">${done

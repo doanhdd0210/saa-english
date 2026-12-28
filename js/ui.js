@@ -1,5 +1,4 @@
 // Những mảnh dùng chung cho mọi trang: dựng HTML, vẽ trang, nhận nút bấm và phím.
-import { splitExample } from "./quiz.js";
 import { say, canSpeak } from "./speak.js";
 
 export const main = document.querySelector("#main");
@@ -14,15 +13,6 @@ export const sayBtn = (text) =>
   canSpeak ? `<button class="say" type="button" data-act="say" data-text="${esc(text)}" aria-label="Nghe đọc: ${esc(text)}" title="Bấm lần nữa để nghe chậm">${ICON_SAY}</button>` : "";
 
 export const closeBtn = (href, label) => `<a class="icon" href="${href}" aria-label="${label}">${ICON_CLOSE}</a>`;
-
-// Dấu câu đứng sát sau chữ được tô thì kéo vào trong nét bút, không thì bị nét bút che mất.
-export const tuck = (html) => html.replace(/(<\/mark>(?:<\/button>)?)([.,;:?!)]+)/g, "$2$1");
-
-export const plainExample = (w) => w.ex.replaceAll("**", "");
-export const markedExample = (w) => {
-  const { before, form, after } = splitExample(w);
-  return tuck(`${esc(before)}<mark>${esc(form)}</mark>${esc(after)}`);
-};
 
 export const cue = (text, title = "Gặp trong đề") => `<div class="cue"><h3>${title}</h3><p>${esc(text)}</p></div>`;
 
@@ -61,6 +51,14 @@ export function sure(el, question) {
   el.textContent = question;
   return false;
 }
+
+// Phần xổ xuống của một dòng chỉ dựng lúc bấm mở, để danh sách mấy trăm dòng vẫn nhẹ.
+// Ô trống ghi data-more="loại" data-id="mã", mỗi loại đặt sẵn một hàm dựng ở đây.
+export const more = {};
+main.addEventListener("toggle", ({ target }) => {
+  const box = target.open && target.querySelector("[data-more]:empty");
+  if (box) box.innerHTML = more[box.dataset.more](box.dataset);
+}, true);
 
 export const onControl = () => document.activeElement?.closest("button, a, summary");
 

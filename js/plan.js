@@ -31,7 +31,7 @@ export function weekTasks(n) {
   const cards = SERVICES.filter((s) => s.w === n);
   const tables = TABLES.filter((t) => t.w === n);
   const questions = PRACTICE.filter((q) => q.w === n);
-  const lessons = LESSONS.filter((l) => Math.ceil(l.n / LESSONS_PER_WEEK) === n);
+  const lessons = LESSONS.slice((n - 1) * LESSONS_PER_WEEK, n * LESSONS_PER_WEEK);
   const todo = tables.find((t) => !store.tableState(t.id));
   return [
     { id: "video", title: "Xem video", done: store.ticked(n, VIDEO), href: here },
@@ -148,8 +148,8 @@ const BODY = {
     <div class="dots">${list.map((q, i) => `<a class="bubble ${markOf(store.quizState(q.id))}" href="${href}" aria-label="Câu ${i + 1}">${i + 1}</a>`).join("")}</div>
     ${linkBtn(href, list.every((q) => store.quizState(q.id)) ? "Làm lại" : "Mở câu luyện")}`,
   lessons: (n, w, { list }) => `
-    <div class="dots">${list.map((l) => `<a class="bubble ${store.lessonState(l.n) ? "is-done" : ""}" href="#/buoi/${l.n}" aria-label="Buổi ${l.n}: ${esc(l.title)}">${l.n}</a>`).join("")}</div>
-    <p class="note">Mỗi ngày một buổi, có sẵn ở trang Hôm nay.</p>`,
+    <div class="dots">${list.map((l) => `<a class="bubble ${store.lessonState(l.n) ? "is-done" : ""}" href="#/buoi/${l.n}" aria-label="${l.name}: ${esc(l.title)}">${l.no}</a>`).join("")}</div>
+    <p class="note">${list[0].pattern ? "Các buổi chữ nền. " : ""}Mỗi ngày một buổi, có sẵn ở trang Hôm nay.</p>`,
 };
 
 // Tuần ôn: nút mở câu sai và câu luyện của từng mảng.
