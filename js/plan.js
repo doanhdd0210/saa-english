@@ -2,7 +2,7 @@
 import { WEEKS, SERVICES, TABLES, LESSONS } from "./data.js";
 import { PRACTICE, DOMAINS } from "./bank.js";
 import * as store from "./store.js";
-import { main, esc, bubble, markOf, dayText, on, show } from "./ui.js";
+import { main, esc, bubble, markOf, dayText, aiBox, on, show } from "./ui.js";
 
 const { VIDEO, LAB, DONE } = store;
 const TAB = "lo-trinh";
@@ -94,7 +94,7 @@ export function planPage() {
     ${start ? `
       <p class="lead">${statusOf(p)} Theo lịch này thì thi trong tuần ${weekText(start, 26, true)}.</p>
       ${late ? `<div class="btns"><button type="button" class="btn quiet" data-act="move">Dời lịch, thi trong tuần ${weekText(moved, 26, true)}</button></div>` : ""}
-      <details class="edit"><summary>Đổi ngày bắt đầu</summary>${startForm("Lưu", start)}</details>`
+      <details class="fold"><summary>Đổi ngày bắt đầu</summary>${startForm("Lưu", start)}</details>`
     : `
       <p class="lead">Mỗi tuần khoảng 6 đến 7 giờ: xem video, học thẻ, tự làm trên AWS, làm câu luyện. Tuần 1 đến 19 đi hết phạm vi đề, 7 tuần cuối để ôn và thi thử.</p>
       ${startForm("Lên lịch", today)}`}
@@ -128,7 +128,8 @@ const linkBtn = (href, text) => `<a class="btn quiet" href="${href}">${text}</a>
 const BODY = {
   video: (n, w) => `
     <ul class="facts">${w.learn.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-    ${tickBtn(n, VIDEO, "xem")}`,
+    ${tickBtn(n, VIDEO, "xem")}
+    ${aiBox(`tuan-${n}`, "Xem chưa hiểu thì nhờ AI giảng lại")}`,
   cards: (n, w, { list, href }) => {
     const fresh = list.filter((s) => !store.knowsService(s.id)).length;
     return `
@@ -143,7 +144,8 @@ const BODY = {
   lab: (n, w) => `
     <ol class="lab">${w.lab.steps.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
     <p><strong class="bad">Dọn ngay sau khi làm.</strong> ${esc(w.lab.stop)}</p>
-    ${tickBtn(n, LAB, "làm và dọn")}`,
+    ${tickBtn(n, LAB, "làm và dọn")}
+    ${aiBox(`loi-${n}`, "Bị lỗi thì hỏi AI")}`,
   questions: (n, w, { list, href }) => `
     <div class="dots">${list.map((q, i) => `<a class="bubble ${markOf(store.quizState(q.id))}" href="${href}" aria-label="Câu ${i + 1}">${i + 1}</a>`).join("")}</div>
     ${linkBtn(href, list.every((q) => store.quizState(q.id)) ? "Làm lại" : "Mở câu luyện")}`,

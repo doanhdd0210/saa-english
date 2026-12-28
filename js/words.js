@@ -8,7 +8,7 @@ import { toIndex, search } from "./search.js";
 import { unitsOf, entries } from "./gloss.js";
 import { english, example, wordOf, glossChip } from "./english.js";
 import { quickPick, askQuestion } from "./question.js";
-import { main, esc, sayBtn, closeBtn, cue, bubble, markOf, more, on, onControl, show, toTop } from "./ui.js";
+import { main, esc, sayBtn, closeBtn, cue, bubble, markOf, more, aiBox, on, onControl, show, toTop } from "./ui.js";
 
 const TAB = "buoi";
 
@@ -35,7 +35,8 @@ more.word = ({ id, from }) => {
     <p class="ex" lang="en">${example(w)}</p>
     <p class="ex-vi">${esc(w.exVi)}</p>
     ${cue(w.hint)}
-    ${from === undefined ? "" : `<p><a href="#/buoi/${w.n}">${l.name}: ${esc(l.title)}</a></p>`}`;
+    ${from === undefined ? "" : `<p><a href="#/buoi/${w.n}">${l.name}: ${esc(l.title)}</a></p>`}
+    ${aiBox(`tu-${id}`, "Nhờ AI giảng thêm")}`;
 };
 
 // Mặt thẻ của một từ. corner: chữ nhỏ ở góc phải, open: đã mở nghĩa chưa.
@@ -70,6 +71,7 @@ export function lessonsPage() {
     <div class="btns">
       <a class="btn quiet" href="#/tra">Tra từ</a>
       <a class="btn quiet" href="#/de">Tập đọc đề</a>
+      <a class="btn quiet" href="#/choi">Trò chơi</a>
     </div>
     ${PHASES.map((p, i) => `
       <section class="block">
@@ -137,7 +139,7 @@ const barOf = (stages, stage, done, total) => `
     }).join("")}</ol>
   </div>`;
 
-const explainWord = (w, chosen) => `
+export const explainWord = (w, chosen) => `
   <section class="verdict ${chosen === w ? "is-ok" : "is-no"}" aria-live="polite">
     <h2>${chosen === w ? "Đúng" : "Chưa đúng"}</h2>
     <p class="answer"><b lang="en">${esc(w.en)}</b> ${sayBtn(w.en)}<span>${esc(w.vi)}</span></p>
@@ -353,7 +355,8 @@ const pasted = (text) => `
     ${glossChip()}
     <button type="button" class="chip" data-act="clear">Xoá, dán câu khác</button>
     <a class="chip" href="https://translate.google.com/?sl=en&tl=vi&text=${encodeURIComponent(text.trim().slice(0, 4000))}" target="_blank" rel="noopener">Dịch cả đoạn bằng Google</a>
-  </div>`;
+  </div>
+  ${aiBox(`dan-${text.trim()}`, "Hỏi AI về đoạn này")}`;
 
 export function lookup() {
   let only = "all";

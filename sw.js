@@ -1,9 +1,9 @@
 // Mất mạng vẫn mở được: có mạng thì lấy bản mới, mạng chậm hoặc mất thì dùng bản đã lưu.
-const CACHE = "saa-english-4";
+const CACHE = "saa-english-5";
 const WAIT = 3000;
 const FILES = [
   "./", "style.css", "manifest.webmanifest",
-  "js/app.js", "js/bank.js", "js/data.js", "js/english.js", "js/gloss.js", "js/plan.js", "js/practice.js", "js/question.js", "js/quiz.js",
+  "js/ai.js", "js/app.js", "js/bank.js", "js/data.js", "js/english.js", "js/games.js", "js/gemini.js", "js/gloss.js", "js/plan.js", "js/practice.js", "js/question.js", "js/quiz.js",
   "js/search.js", "js/services.js", "js/speak.js", "js/store.js", "js/ui.js", "js/words.js",
   "data/nghia.js", "data/chang-nen.js", "data/chang-1.js", "data/chang-2.js", "data/chang-3.js", "data/chang-4.js", "data/chang-5.js", "data/chang-6.js",
   "data/doc-de.js", "data/lo-trinh.js", "data/dich-vu.js", "data/so-sanh.js",

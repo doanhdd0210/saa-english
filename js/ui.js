@@ -9,8 +9,9 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "
 const ICON_SAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.4V5.6L7.4 9.5H4Z"/><path d="M15.6 9a4.2 4.2 0 0 1 0 6M18.2 6.4a7.9 7.9 0 0 1 0 11.2"/></svg>';
 const ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 
-export const sayBtn = (text) =>
-  canSpeak ? `<button class="say" type="button" data-act="say" data-text="${esc(text)}" aria-label="Nghe đọc: ${esc(text)}" title="Bấm lần nữa để nghe chậm">${ICON_SAY}</button>` : "";
+// secret: nút to, không cho biết là chữ gì, dùng khi phải nghe mà đoán.
+export const sayBtn = (text, secret = false) =>
+  canSpeak ? `<button class="say ${secret ? "is-big" : ""}" type="button" data-act="say" data-text="${esc(text)}" aria-label="Nghe đọc${secret ? "" : `: ${esc(text)}`}" title="Bấm lần nữa để nghe chậm">${ICON_SAY}</button>` : "";
 
 export const closeBtn = (href, label) => `<a class="icon" href="${href}" aria-label="${label}">${ICON_CLOSE}</a>`;
 
@@ -56,9 +57,12 @@ export function sure(el, question) {
 // Ô trống ghi data-more="loại" data-id="mã", mỗi loại đặt sẵn một hàm dựng ở đây.
 export const more = {};
 main.addEventListener("toggle", ({ target }) => {
-  const box = target.open && target.querySelector("[data-more]:empty");
+  const box = target.open && target.querySelector(":scope > [data-more]:empty");
   if (box) box.innerHTML = more[box.dataset.more](box.dataset);
 }, true);
+
+// Chỗ hỏi AI, bấm mở mới soạn câu hỏi. task: mã việc, xem TASKS trong ai.js.
+export const aiBox = (task, label) => `<details class="fold"><summary>${label}</summary><div data-more="ai" data-id="${esc(task)}"></div></details>`;
 
 export const onControl = () => document.activeElement?.closest("button, a, summary");
 

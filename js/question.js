@@ -1,5 +1,5 @@
 // Các kiểu câu hỏi: chọn nhanh một đáp án ngắn, và câu dài kiểu đề thi.
-import { main, esc, bubble, show, on, onControl, LETTERS } from "./ui.js";
+import { main, esc, bubble, aiBox, show, on, onControl, LETTERS } from "./ui.js";
 import { shuffle } from "./quiz.js";
 import { english, glossChip } from "./english.js";
 
@@ -60,7 +60,7 @@ export function togglePick(picks, at, need) {
 }
 
 // Chỗ nằm của các cụm từ khoá trong một câu của đề. Hai cụm chồng lên nhau thì lấy cụm đứng trước.
-function keyMarks(text, keys) {
+export function keyMarks(text, keys) {
   let free = 0;
   return keys
     .map(([phrase]) => [text.indexOf(phrase), text.indexOf(phrase) + phrase.length])
@@ -105,6 +105,9 @@ export const signs = (q, right, { title = right ? "Đúng" : "Chưa đúng", mor
     ${more}
   </section>`;
 
+// Chỉ dùng cho câu đã chấm. Ghi cả thứ tự đáp án, để AI nói A, B, C đúng như trên màn hình.
+export const askAi = (q, options, picks) => aiBox(`cau-${q.id}-${options.map((o) => o.at).join("")}-${picks.join("")}`, "Chưa hiểu thì hỏi AI");
+
 // Làm một câu: có nút dịch, tô từ khoá, chấm rồi giải thích từng đáp án.
 export function askQuestion(q, mount, { after, more = "", onCheck, onNext }) {
   const need = q.right.length;
@@ -126,6 +129,7 @@ export function askQuestion(q, mount, { after, more = "", onCheck, onNext }) {
           <button type="button" class="chip is-switch" data-act="all-vi" aria-pressed="${allVi}">Dịch cả đề</button>
         </div>`}
       ${optionList(options, picks, { showVi: allVi, done })}
+      ${done ? askAi(q, options, picks) : ""}
       <div class="dock">${done
         ? `<button type="button" class="btn grow" data-act="next">${after}</button>`
         : `<button type="button" class="btn grow" data-act="check" ${picks.length === need ? "" : "disabled"}>${need > 1 && picks.length < need ? `Chọn đủ ${need} đáp án` : "Chấm"}</button>`}</div>`;

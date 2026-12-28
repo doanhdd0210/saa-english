@@ -18,7 +18,8 @@ const toWord = (n) => ([en, ipa, pos, vi, ex, exVi, hint, near = []]) => ({
   id: wordId(en), n, en, ipa, pos, vi, ex, exVi, hint, near: near.map(wordId),
 });
 
-const toLessons = (raw) => raw.map((l) => ({ ...l, words: l.words.map(toWord(l.n)) }));
+// Câu tập đọc lấy mã theo số buổi: b1, b2. Câu luyện và câu thi có mã riêng, không trùng kiểu này.
+const toLessons = (raw) => raw.map((l) => ({ ...l, q: { ...l.q, id: `b${l.n}` }, words: l.words.map(toWord(l.n)) }));
 
 // Các chặng xếp theo thứ tự học.
 export const PHASES = [

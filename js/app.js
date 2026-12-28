@@ -11,16 +11,28 @@ import { wordRow, wordCard, lessonsPage, lessonPage, study, readingPage, reading
 import { serviceRow, serviceCard, servicesPage, studyCards, tablesPage, tablePage } from "./services.js";
 import { nextTask, weekMap, planPage, weekPage } from "./plan.js";
 import { practicePage, questionSet, examRoom, sitExam, examResult, examAnswer } from "./practice.js";
+import { playGame } from "./games.js";
+import { aiPage } from "./ai.js";
 
 const REVIEW_BATCH = 30;
+const REVIEW_DAY = 90; // khoảng 18 phút. Học đều thì hiếm khi tới mức này, nghỉ vài ngày thì thẻ dồn hơn nhiều
 
 /* ---------- Trang chính ---------- */
 
-function reviewRow() {
+// Thẻ tới hạn chia ra: left là phần còn phải ôn hôm nay, later là phần dồn, để mấy ngày sau.
+function cardsToday() {
   const due = store.dueCards().length;
-  return due
-    ? { title: `Ôn ${due} thẻ cũ`, note: `Khoảng ${Math.ceil(due / 5)} phút`, href: "#/on", action: "Ôn" }
-    : { done: true, title: "Ôn thẻ cũ", note: "Hôm nay không còn thẻ nào đến hạn" };
+  const left = Math.min(due, Math.max(0, REVIEW_DAY - store.reviewed()));
+  return { left, later: due - left };
+}
+
+function reviewRow({ left, later }) {
+  if (left) {
+    const rest = later ? `. Còn ${later} thẻ để mấy ngày sau, hết dồn rồi mới học chữ mới` : "";
+    return { title: `Ôn ${left} thẻ cũ`, note: `Khoảng ${Math.ceil(left / 5)} phút${rest}`, href: "#/on", action: "Ôn" };
+  }
+  if (later) return { done: true, title: `Đã ôn ${store.reviewed()} thẻ cũ`, note: `Đủ phần hôm nay. Còn ${later} thẻ, để mấy ngày sau ôn tiếp`, href: "#/on", action: "Ôn thêm" };
+  return { done: true, title: "Ôn thẻ cũ", note: "Hôm nay không còn thẻ nào đến hạn" };
 }
 
 function lessonRow() {
@@ -52,7 +64,9 @@ function planRow() {
 
 function todayRows(isNew) {
   const start = { title: "Lên lịch 26 tuần", note: "Chọn ngày bắt đầu để biết mỗi tuần làm gì", href: "#/lo-trinh", action: "Mở" };
-  const rows = [!isNew && reviewRow(), lessonRow(), store.planStart() ? planRow() : null].filter(Boolean);
+  const cards = cardsToday();
+  const paused = cards.later && !store.anyDraft() && !store.lessonsDoneOn(store.isoDay()).length; // đang dồn thẻ thì khoan học chữ mới
+  const rows = [!isNew && reviewRow(cards), !paused && lessonRow(), store.planStart() ? planRow() : null].filter(Boolean);
   return store.planStart() ? rows : [start, ...rows];
 }
 
@@ -124,6 +138,11 @@ function home() {
             : `<p class="date">${esc(date)}${days > 1 ? `, học ${days} ngày liền` : ""}</p>
                <h1>${rows.every((r) => r.done) ? "Xong việc hôm nay" : "Hôm nay"}</h1>`}
           <ul class="plan">${rowsHtml(rows)}</ul>
+          <h2 class="aside">Thích thì dùng thêm</h2>
+          <div class="extra">
+            <a href="#/choi"><strong>Trò chơi từ vựng</strong><span>Rảnh vài phút thì chơi cho nhớ chữ</span></a>
+            <a href="#/ai"><strong>Trợ lý AI</strong><span>Nhờ giảng lại, đố chữ, hỏi lỗi</span></a>
+          </div>
         </section>
         ${samplePassage()}
       </div>
@@ -222,14 +241,13 @@ function review() {
 
   function finish() {
     const missed = [...first].filter(([, ok]) => !ok).map(([card]) => card);
-    const more = store.dueCards().length;
+    const { left, later } = cardsToday();
+    const again = left || later ? `<button type="button" class="btn ${left ? "" : "quiet"}" data-act="again">${left ? `Ôn tiếp, còn ${left} thẻ` : "Ôn thêm"}</button>` : "";
+    const back = `<a class="btn ${left ? "quiet" : ""}" href="#/">Về trang chính</a>`;
     show(`
       <h1>Ôn xong ${total} thẻ</h1>
-      <p class="lead">${missed.length ? `Nhớ ${total - missed.length}, quên ${missed.length}. Thẻ nào quên thì mai gặp lại.` : "Nhớ hết. Lần tới các thẻ này sẽ quay lại thưa hơn."}</p>
-      <div class="btns">
-        ${more ? `<button type="button" class="btn" data-act="again">Ôn tiếp ${more} thẻ</button>` : ""}
-        <a class="btn ${more ? "quiet" : ""}" href="#/">Về trang chính</a>
-      </div>
+      <p class="lead">${missed.length ? `Nhớ ${total - missed.length}, quên ${missed.length}. Thẻ nào quên thì mai gặp lại.` : "Nhớ hết. Lần tới các thẻ này sẽ quay lại thưa hơn."}${later && !left ? ` Đủ phần hôm nay rồi, còn ${later} thẻ để mấy ngày sau.` : ""}</p>
+      <div class="btns">${left ? again + back : back + again}</div>
       ${missed.length ? `<section class="block"><h2>Thẻ vừa quên</h2><ul class="words">${missed.map(({ deck, item }) => DECKS[deck].row(item)).join("")}</ul></section>` : ""}`,
       { title: "Ôn xong", tab: "home" });
     on.acts = { again: () => { review(); toTop(); } };
@@ -266,6 +284,8 @@ const PAGES = {
   "dich-vu": servicesPage,
   "so-sanh": (n, arg) => (tableById.has(arg) ? tablePage(arg) : tablesPage()),
   luyen: (n, arg) => (arg ? questionSet(arg) : practicePage()),
+  choi: (n, arg) => playGame(arg),
+  ai: (n, arg) => aiPage(arg),
   thi: (n, arg) => (arg.startsWith("cau-") ? examAnswer(Number(arg.slice(4))) : (EXAM[arg] ?? examRoom)()),
 };
 

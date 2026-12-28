@@ -5,7 +5,7 @@ import { shuffle } from "./quiz.js";
 import { toIndex, search } from "./search.js";
 import { quickPick } from "./question.js";
 import { english, glossChip } from "./english.js";
-import { main, esc, sayBtn, closeBtn, cue, bubble, markOf, more, on, onControl, show, toTop } from "./ui.js";
+import { main, esc, sayBtn, closeBtn, cue, bubble, markOf, more, aiBox, on, onControl, show, toTop } from "./ui.js";
 
 const TAB = "dich-vu";
 const BATCH = 7; // số thẻ mới mỗi lượt
@@ -37,7 +37,8 @@ more.service = ({ id }) => {
     <p class="ex" lang="en">${english(s.cue)}</p>
     <p class="ex-vi">${esc(s.cueVi)}</p>
     ${cue(s.hint, "Cách nhớ")}
-    <p class="note">${LEVELS[s.level]}. Học ở <a href="#/lo-trinh/${s.w}">tuần ${s.w}</a>.</p>`;
+    <p class="note">${LEVELS[s.level]}. Học ở <a href="#/lo-trinh/${s.w}">tuần ${s.w}</a>.</p>
+    ${aiBox(`dv-${id}`, "Nhờ AI giảng thêm")}`;
 };
 
 // Mặt thẻ của một dịch vụ. Chưa mở thì chỉ thấy yêu cầu, phải tự nhớ ra tên, giống lúc đọc đề.

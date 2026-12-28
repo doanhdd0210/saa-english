@@ -4,7 +4,7 @@ import { DOMAINS, PRACTICE, MOCK, questionById } from "./bank.js";
 import { FACTS } from "../data/doc-de.js";
 import * as store from "./store.js";
 import { shuffle, seeded } from "./quiz.js";
-import { askQuestion, questionText, optionList, signs, optionsOf, isRight, togglePick } from "./question.js";
+import { askQuestion, questionText, optionList, signs, askAi, optionsOf, isRight, togglePick } from "./question.js";
 import { main, esc, bubble, markOf, closeBtn, dayText, on, sure, show, toTop } from "./ui.js";
 
 const TAB = "luyen";
@@ -429,6 +429,7 @@ export function examAnswer(n) {
       ${questionText(s.q, { done: true })}
       ${signs(s.q, ok, { title, more: weekLink(s.q) })}
       ${optionList(s.options, s.picks, { done: true })}
+      ${askAi(s.q, s.options, s.picks)}
       <div class="dock">
         <a class="btn quiet" href="${n > 1 ? `#/thi/cau-${n - 1}` : "#/thi/ket-qua"}">Trước</a>
         ${n < sheets.length ? `<a class="btn quiet" href="#/thi/cau-${n + 1}">Sau</a>` : ""}

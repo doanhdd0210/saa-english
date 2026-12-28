@@ -9,9 +9,12 @@ Trên trang có:
 - Lộ trình 26 tuần: mỗi tuần xem gì, tự làm gì trên AWS, làm xong phải xoá gì để khỏi tốn tiền.
 - 55 buổi tiếng Anh, 550 từ: 20 buổi chữ nền cho người gần như chưa biết gì, rồi 35 buổi từ hay gặp trong đề. Buổi nào cũng có một câu tập đọc.
 - Nghĩa ghi ngay dưới từng chữ trong mọi câu tiếng Anh. Chạm vào chữ để xem kỹ hơn và nghe đọc. Từ nào ôn mà nhớ chắc rồi thì tự hết ghi nghĩa.
+- Mỗi ngày ôn nhiều nhất 90 thẻ. Nghỉ học lâu quay lại thì phần dồn được chia ra mấy ngày, hết dồn mới thêm chữ mới.
 - Chỗ dán câu đề lấy ở nơi khác vào để xem nghĩa từng chữ.
 - 118 thẻ dịch vụ và 31 bảng so sánh những thứ hay nhầm.
 - 76 câu luyện theo tuần, một đề thi thử 65 câu có bấm giờ, sổ câu sai.
+- Năm trò chơi từ vựng, thích thì chơi: chữ rơi, ghép cặp, nghe đoán nghĩa, xếp câu, soi từ khoá.
+- Trợ lý AI: soạn sẵn câu hỏi theo đúng chỗ đang học rồi mở ChatGPT hay Claude, hoặc trả lời ngay trong trang.
 
 Câu hỏi và ví dụ do trang này tự soạn, không phải đề thi thật. Trang không thuộc Amazon Web Services.
 
@@ -24,6 +27,15 @@ python3 -m http.server 4620
 ```
 
 Rồi mở http://localhost:4620.
+
+## Trợ lý AI
+
+Trang không có máy chủ, nên không có khoá AI nào nằm trong mã nguồn. Có hai cách hỏi:
+
+- Bấm “Hỏi ChatGPT” hay “Hỏi Claude”: mở trang đó với câu hỏi soạn sẵn. Câu hỏi cũng được chép sẵn, ô chat trống thì dán vào.
+- Hỏi ngay trong trang: người học tự lấy khoá Gemini miễn phí ở Google AI Studio rồi dán vào trang Trợ lý AI. Khoá nằm trong `localStorage` của trình duyệt đó, để riêng ở mục `saa-english-ai`, không có trong mã chép tiến độ, và chỉ gửi tới Google.
+
+Google đổi model thì sửa `MODEL` trong `js/gemini.js`. Câu hỏi soạn sẵn nằm ở `TASKS` trong `js/ai.js`. Muốn trang gọi thêm máy chủ khác thì phải thêm vào `connect-src` ở đầu `index.html`.
 
 ## Ba điều cần nhớ khi sửa dữ liệu
 

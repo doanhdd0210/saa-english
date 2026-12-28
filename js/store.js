@@ -30,7 +30,8 @@ const isBool = (v) => typeof v === "boolean";
    mocks: các lần thi thử, k là f (đề 65 câu), s (đề ngắn) hoặc o (đề ngoài), r và n là số câu đúng và số câu theo mảng
    plan: { start: ngày bắt đầu, t: { tuần: các bit đã tích } }
    run: chuỗi ngày học liền nhau gần nhất
-   gloss: có ghi nghĩa dưới từng chữ không (riêng cho từng máy, không đi theo mã)
+   gloss: có ghi nghĩa dưới từng chữ không, game: kỷ lục từng trò chơi, reviews: ngày ôn gần nhất và số thẻ đã ôn
+   trong ngày đó (ba thứ này riêng cho từng máy, không đi theo mã)
    live, last: bài thi đang làm và bài vừa nộp */
 
 const isCard = (c) => isCount(c?.b) && c.b < GAPS.length && isCount(c.m) && isDay(c.s);
@@ -72,6 +73,8 @@ function clean(raw) {
     },
     run: isDay(run?.from) && isDay(run.to) && run.from <= run.to ? run : null,
     gloss: from.gloss !== false,
+    game: keep("game", (id) => /^[a-z-]{1,12}$/.test(id), (n) => isCount(n) && n < 1e4),
+    reviews: isDay(from.reviews?.on) && isCount(from.reviews.n) ? from.reviews : null,
     draft: isDraft(from.draft) ? from.draft : null,
     live: isLive(from.live) ? from.live : null,
     last: isPaper(from.last) && isMock(from.last) ? from.last : null,
@@ -134,6 +137,17 @@ export function setGloss(isOn) {
   save();
 }
 
+// Kỷ lục của một trò chơi. low: điểm càng thấp càng tốt, như số giây. Trả về kỷ lục cũ.
+export const bestOf = (game) => state.game[game];
+export function saveBest(game, score, low = false) {
+  const old = state.game[game];
+  if (old === undefined || (low ? score < old : score > old)) {
+    state.game[game] = score;
+    save();
+  }
+  return old;
+}
+
 // Thẻ tới hạn ôn, tới hạn trước đứng trước: [{ deck: "words" hoặc "svc", id }]
 export const dueCards = (day = isoDay()) =>
   ["words", "svc"]
@@ -153,10 +167,25 @@ export function learn(deck, ids, first, day = isoDay()) {
   save();
 }
 
-export function grade(deck, id, ok, day = isoDay()) {
+function mark(deck, id, ok, day) {
   const c = state[deck][id];
   state[deck][id] = { b: ok ? Math.min(c.b + 1, GAPS.length - 1) : 0, m: c.m + (ok ? 0 : 1), s: day };
   markDay(day);
+}
+
+// Số thẻ tới hạn đã ôn trong ngày.
+export const reviewed = (day = isoDay()) => (state.reviews?.on === day ? state.reviews.n : 0);
+
+// Chấm một thẻ tới hạn.
+export function grade(deck, id, ok, day = isoDay()) {
+  mark(deck, id, ok, day);
+  state.reviews = { on: day, n: reviewed(day) + 1 };
+  save();
+}
+
+// Người học tự báo là quên, như chữ trượt trong trò chơi: mai ôn lại, không tính vào số thẻ đã ôn hôm nay.
+export function forget(deck, id, day = isoDay()) {
+  mark(deck, id, false, day);
   save();
 }
 

@@ -45,24 +45,34 @@ function unitHtml(u, shown, quiet, tap) {
   return `<span class="u" ${tap ? `data-k="${esc(u.key)}" data-vi="${esc(u.vi)}"` : ""}><span>${esc(shown)}</span>${under}</span>`;
 }
 
+// Cắt câu thành từng mảnh: chữ kèm dấu câu dính liền hai bên, để dấu câu không rớt xuống dòng một mình.
+// space là phần đứng trước mảnh, end là chỗ mảnh kết thúc. cuts: các vị trí phải cắt.
+export function pieces(text, cuts = []) {
+  const units = unitsOf(text, cuts);
+  let from = 0;
+  return units.map((u, i) => {
+    const [, space, lead] = text.slice(from, u.at).match(/^(.*?)(\S*)$/s);
+    const [tail] = text.slice(u.end, units[i + 1]?.at).match(/^\S*/);
+    from = u.end + tail.length;
+    return { u, space, lead, tail, end: from, shown: lead + text.slice(u.at, u.end) + tail };
+  });
+}
+
+// Một mảnh kèm nghĩa ở dưới mà chạm vào không hiện bảng nhỏ, để trò chơi tự đặt nút.
+export const pieceHtml = ({ u, shown }) => unitHtml(u, shown, false, false);
+
 // marks: các đoạn cần tô, mỗi đoạn là [từ vị trí, tới vị trí].
 // hide: không cho biết nghĩa của chữ được tô. hole: thay chữ được tô bằng chỗ trống.
 // names: false thì không cho biết nghĩa của tên dịch vụ. tap: false thì chạm vào chữ không hiện gì.
 export function english(text, { marks = [], hide = false, hole = false, names = true, tap = true } = {}) {
-  const units = unitsOf(text, marks.flat());
-  const markAt = (u) => (u ? marks.findIndex(([from, to]) => u.at >= from && u.at < to) : -1);
+  const list = pieces(text, marks.flat());
+  const markAt = (piece) => (piece ? marks.findIndex(([from, to]) => piece.u.at >= from && piece.u.at < to) : -1);
   let html = "";
-  let from = 0;
-  units.forEach((u, i) => {
-    const mark = markAt(u);
-    const starts = mark >= 0 && markAt(units[i - 1]) !== mark;
-    const ends = mark >= 0 && markAt(units[i + 1]) !== mark;
-    // Dấu câu dính liền thì đi cùng chữ, để không rớt xuống dòng một mình.
-    const [, space, lead] = text.slice(from, u.at).match(/^(.*?)(\S*)$/s);
-    const [tail] = text.slice(u.end, units[i + 1]?.at).match(/^\S*/);
-    const shown = lead + text.slice(u.at, u.end) + tail;
-    from = u.end + tail.length;
-
+  list.forEach((piece, i) => {
+    const { u, space, lead, tail, shown } = piece;
+    const mark = markAt(piece);
+    const starts = mark >= 0 && markAt(list[i - 1]) !== mark;
+    const ends = mark >= 0 && markAt(list[i + 1]) !== mark;
     if (hole && mark >= 0) {
       html += (starts ? esc(space + lead) + HOLE : "") + (ends ? esc(tail) : "");
       return;
@@ -70,7 +80,7 @@ export function english(text, { marks = [], hide = false, hole = false, names = 
     const secret = hide && mark >= 0;
     html += esc(space) + (starts ? "<mark>" : "") + unitHtml(u, shown, secret || (u.name && !names), tap && !secret) + (ends ? "</mark>" : "");
   });
-  return html + esc(text.slice(from));
+  return html + esc(text.slice(list.at(-1)?.end ?? 0));
 }
 
 // Câu ví dụ của một từ, tô chính từ đó.

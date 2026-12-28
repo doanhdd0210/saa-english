@@ -20,6 +20,26 @@ export function seeded(seed) {
 // Nghĩa rút gọn để làm đáp án: bỏ phần trong ngoặc vì hay chứa luôn tên viết tắt.
 export const shortMeaning = (vi) => vi.replace(/\s*\([^)]*\)/g, "").trim();
 
+// Nghĩa thật gọn cho ô nhỏ trong trò chơi: dài quá thì chỉ lấy ý đầu.
+export function briefMeaning(vi) {
+  const short = shortMeaning(vi);
+  return short.length > 26 ? short.split(/\s*[,;:]\s*/)[0] : short;
+}
+
+const meanings = (x) => (x.vi ? shortMeaning(x.vi).toLowerCase().split(/\s*[,;:]\s*/) : []);
+// Hai mục gần nghĩa, hay có chung một nghĩa như team và group, thì không đặt cạnh nhau.
+export const clash = (a, b) => a.near.includes(b.id) || b.near.includes(a.id) || meanings(a).some((m) => meanings(b).includes(m));
+
+// Lấy thêm cho đủ n mục, đôi một không lẫn nghĩa với nhau.
+export function apart(list, n, start = []) {
+  const out = [...start];
+  for (const x of list) {
+    if (out.length >= n) break;
+    if (!out.some((y) => y === x || clash(x, y))) out.push(x);
+  }
+  return out;
+}
+
 // Tách câu ví dụ thành ba phần: trước, chỗ chứa từ đang học, sau.
 export function splitExample(w) {
   const [, before, form, after] = w.ex.match(/^(.*?)\*\*(.+?)\*\*(.*)$/);
@@ -38,6 +58,5 @@ export const makeQueue = (words) => shuffle(words).map((w, i) => ({ id: w.id, ki
 
 export function makeOptions(w, kind, pool) {
   const text = { mean: (o) => shortMeaning(o.vi), word: (o) => o.en, gap: formOf }[kind];
-  const others = pool.filter((o) => o.id !== w.id && !w.near.includes(o.id) && !o.near.includes(w.id));
-  return shuffle([w, ...shuffle(others).slice(0, 3)]).map((o) => ({ id: o.id, text: text(o) }));
+  return shuffle(apart(shuffle(pool), 4, [w])).map((o) => ({ id: o.id, text: text(o) }));
 }
