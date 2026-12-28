@@ -1,5 +1,5 @@
 // Mất mạng vẫn mở được: có mạng thì lấy bản mới, mạng chậm hoặc mất thì dùng bản đã lưu.
-const CACHE = "saa-english-3";
+const CACHE = "saa-english-4";
 const WAIT = 3000;
 const FILES = [
   "./", "style.css", "manifest.webmanifest",

@@ -5,7 +5,7 @@ import * as store from "./store.js";
 import { shuffle } from "./quiz.js";
 import { hush } from "./speak.js";
 import { unitsOf } from "./gloss.js";
-import { english, wordOf } from "./english.js";
+import { english, wordOf, glossChip } from "./english.js";
 import { main, esc, bubble, closeBtn, on, onControl, show, toTop } from "./ui.js";
 import { wordRow, wordCard, lessonsPage, lessonPage, study, readingPage, readingQuestion, lookup } from "./words.js";
 import { serviceRow, serviceCard, servicesPage, studyCards, tablesPage, tablePage } from "./services.js";
@@ -79,15 +79,15 @@ function samplePassage() {
     if (last && SAMPLE.text.slice(last[1], u.at) === " ") last[1] = u.end;
     else marks.push([u.at, u.end]);
   }
-  let note = "Chữ nào chưa nhớ thì chạm vào để xem nghĩa.";
-  if (!lit.length) note = "Học tiếng Anh tới đâu, đoạn này sáng tới đó.";
+  let note = "Nhớ chắc chữ nào thì chữ đó hết ghi nghĩa.";
+  if (!lit.length) note = "Học tới đâu, đoạn này sáng tới đó. Chạm vào chữ để nghe đọc.";
   if (soon) note += ` ${next.name} làm sáng thêm ${soon} chỗ.`;
   return `
     <section class="sheet sample">
       <header><h2>Đoạn đề mẫu</h2><p>Đã sáng ${lit.length}/${units.length} chỗ</p></header>
-      <p class="passage plain" lang="en">${english(SAMPLE.text, { marks })}</p>
+      <p class="passage" lang="en">${english(SAMPLE.text, { marks })}</p>
       <p class="note">${note}</p>
-      <button type="button" class="link" data-act="sample-vi" aria-expanded="false">Dịch cả đoạn</button>
+      <div class="tools">${glossChip()}<button type="button" class="link" data-act="sample-vi" aria-expanded="false">Dịch cả đoạn</button></div>
       <p class="ex-vi" hidden>${esc(SAMPLE.vi)}</p>
     </section>`;
 }
@@ -136,7 +136,7 @@ function home() {
   const out = main.querySelector(".keep-out");
   on.acts = {
     "sample-vi": (el) => {
-      const vi = el.nextElementSibling;
+      const vi = main.querySelector(".sample .ex-vi");
       vi.hidden = !vi.hidden;
       el.setAttribute("aria-expanded", String(!vi.hidden));
       el.textContent = vi.hidden ? "Dịch cả đoạn" : "Ẩn bản dịch";

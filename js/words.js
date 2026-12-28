@@ -343,6 +343,9 @@ function isSentence(text) {
   return units.filter((u) => !u.unknown).length > units.length * 0.6;
 }
 
+// Chữ chép từ web hay PDF hay lẫn dấu cách lạ và chữ dính (ﬁ), để nguyên thì tra không ra.
+const tidy = (text) => text.normalize("NFKC").replace(/[\u00ad\u200b-\u200d\ufeff]/g, "").replace(/[^\S\n]+/g, " ");
+
 // Chép từ PDF thì câu hay bị ngắt giữa chừng: dòng sau mở đầu bằng chữ thường là nối vào dòng trước.
 const pasted = (text) => `
   <article class="sheet question">${text.trim().replace(/\s*\n\s*(?=[a-z])/g, " ").split(/\n+/).map((line) => `<div class="line"><p lang="en">${english(line)}</p></div>`).join("")}</article>
@@ -383,10 +386,11 @@ export function lookup() {
   }
 
   function draw() {
-    const whole = isSentence(input.value);
+    const text = tidy(input.value);
+    const whole = isSentence(text);
     input.style.height = "auto";
     input.style.height = `${input.scrollHeight + 3}px`; // cộng hai đường viền
-    out.innerHTML = whole ? pasted(input.value) : wordsHtml(input.value);
+    out.innerHTML = whole ? pasted(text) : wordsHtml(text);
     return whole;
   }
 

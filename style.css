@@ -216,6 +216,7 @@ button.bubble::after { content: ""; position: absolute; inset: -.4rem; }
 .sample header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .sample header p { color: var(--ink-2); font-size: .9375rem; }
 .passage { margin: .75rem 0; font-size: 1.125rem; line-height: 1.85; }
+.sample .tools { gap: .25rem 1.25rem; margin: .75rem 0 .5rem; }
 .sample .ex-vi { padding-bottom: .75rem; }
 
 .phase { margin-top: .9rem; }
