@@ -2,7 +2,7 @@
 import { say, canSpeak } from "./speak.js";
 
 export const main = document.querySelector("#main");
-export const LETTERS = "ABCDE";
+export const LETTERS = "ABCDEF";
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 

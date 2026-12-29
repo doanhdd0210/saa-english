@@ -12,7 +12,7 @@ Trên trang có:
 - Mỗi ngày ôn nhiều nhất 90 thẻ. Nghỉ học lâu quay lại thì phần dồn được chia ra mấy ngày, hết dồn mới thêm chữ mới.
 - Chỗ dán câu đề lấy ở nơi khác vào để xem nghĩa từng chữ.
 - 118 thẻ dịch vụ và 31 bảng so sánh những thứ hay nhầm.
-- 76 câu luyện theo tuần, một đề thi thử 65 câu có bấm giờ, sổ câu sai.
+- 76 câu luyện theo tuần, ba đề thi thử 65 câu có bấm giờ, sổ câu sai.
 - Năm trò chơi từ vựng, thích thì chơi: chữ rơi, ghép cặp, nghe đoán nghĩa, xếp câu, soi từ khoá.
 - Trợ lý AI: soạn sẵn câu hỏi theo đúng chỗ đang học rồi mở ChatGPT hay Claude, hoặc trả lời ngay trong trang.
 
@@ -106,6 +106,10 @@ Giống phần `q` ở trên, thêm ba mục ở đầu:
   lines: [], ask: [], right: [], wrong: [], keys: [],
 }
 ```
+
+Một đáp án đúng thì có bốn lựa chọn, hai đáp án đúng (Choose two.) thì năm, ba đáp án đúng (Choose three.) thì sáu.
+
+Muốn thêm một đề 65 câu: viết file câu hỏi, đặt cho đề một chữ cái mới trong `PAPERS` của `js/bank.js`, rồi thêm chữ đó vào `KIND` và `SAVE_FOR` trong `js/practice.js`, nhớ sửa luôn chữ “ba đề” ở file này. Bốn mảng của mỗi đề có 20, 17, 15 và 13 câu. Chữ cái nằm trong mã chép tiến độ, nên đề nào có chữ rồi thì đừng đổi. Chữ `s` và `o` đã dùng cho đề ngắn và đề ngoài.
 
 ### Dịch vụ: `data/dich-vu.js`
 

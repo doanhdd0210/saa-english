@@ -1,6 +1,6 @@
 // Tiến độ học, lưu trong trình duyệt (localStorage).
 import { LESSONS, SERVICES, TABLES, WEEKS, wordById, lessonByN, serviceById, tableById } from "./data.js";
-import { QUESTIONS, questionById } from "./bank.js";
+import { QUESTIONS, PAPERS, questionById } from "./bank.js";
 
 const KEY = "saa-english";
 
@@ -27,7 +27,8 @@ const isBool = (v) => typeof v === "boolean";
    Chỉ giữ những gì đúng dạng, để dữ liệu hỏng không làm sập trang.
    words, svc: { mã: { b: đang chờ bao lâu (vị trí trong GAPS), m: số lần quên, s: ngày chấm gần nhất } }
    exams, cmp, quiz: { mã: lần gần nhất có đúng không }
-   mocks: các lần thi thử, k là f (đề 65 câu), s (đề ngắn) hoặc o (đề ngoài), r và n là số câu đúng và số câu theo mảng
+   mocks: các lần thi thử, k là f, g, h (ba đề 65 câu), s (đề ngắn) hoặc o (đề ngoài), r và n là số câu đúng
+          và số câu theo mảng
    plan: { start: ngày bắt đầu, t: { tuần: các bit đã tích } }
    run: chuỗi ngày học liền nhau gần nhất
    gloss: có ghi nghĩa dưới từng chữ không, game: kỷ lục từng trò chơi, reviews: ngày ôn gần nhất và số thẻ đã ôn
@@ -35,12 +36,13 @@ const isBool = (v) => typeof v === "boolean";
    live, last: bài thi đang làm và bài vừa nộp */
 
 const isCard = (c) => isCount(c?.b) && c.b < GAPS.length && isCount(c.m) && isDay(c.s);
+const isSat = (k) => k === "s" || Object.keys(PAPERS).includes(k); // bài làm trên trang này
 const isFour = (a) => Array.isArray(a) && a.length === 4 && a.every((n) => isCount(n) && n < 36);
 const isMock = (m) => isDay(m?.on) && (m.k === "o"
   ? isCount(m.pct) && m.pct <= 100
-  : ["f", "s"].includes(m.k) && isFour(m.r) && isFour(m.n) && m.r.every((r, i) => r <= m.n[i]) && m.n.some(Boolean) && isCount(m.min));
+  : isSat(m.k) && isFour(m.r) && isFour(m.n) && m.r.every((r, i) => r <= m.n[i]) && m.n.some(Boolean) && isCount(m.min));
 
-const isPaper = (p) => Boolean(p?.picks) && ["f", "s"].includes(p.k) && isCount(p.seed)
+const isPaper = (p) => Boolean(p?.picks) && isSat(p.k) && isCount(p.seed)
   && Array.isArray(p.ids) && p.ids.length > 0 && p.ids.every((id) => questionById.has(id))
   && Object.values(p.picks).every((at) => Array.isArray(at) && at.every(isCount));
 const isLive = (p) => isPaper(p) && Array.isArray(p.flags) && isCount(p.i) && p.i < p.ids.length && p.left > 0 && p.left <= p.total;

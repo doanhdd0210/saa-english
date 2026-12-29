@@ -39,14 +39,16 @@ const BE = new Set(["is", "are", "was", "were", "be"]);
 const NOUN_NEXT = new Set(["a", "an", "the", "one"]);
 const THING_NEXT = new Set([...NOUN_NEXT, "it", "them"]);
 const QUANTITY = /^(\d.*|an?|the|one|two|three|four|five|six|seven|eight|nine|ten|several|many|at least|up to|more than|about|first|last)$/;
+const NUMBER = /^(\d.*|two|three|four|five|six|seven|eight|nine|ten)$/;
 const TIME = /^(year|month|week|day|hour|minute|second)s?$/;
+const BEFORE_TIME = /^(only|a few|another|more)$/; // hay chen vào giữa: for only a few minutes, for 3 more years
 const ADVERB = /ly$|^(also|always|better|never|not)$/;
 const VERB_BEFORE_TO = /^(prefer|continue|forget|try|trie|begin|decide|like)s?$/;
 const MEASURE = /^([tgm]b|\d.*|years?|months?|weeks?|days?|hours?|minutes?|seconds?)$/;
 
 function forSomeTime(units, i) {
   let k = i + 1;
-  while (QUANTITY.test(units[k]?.key ?? "")) k += 1;
+  while (QUANTITY.test(units[k]?.key ?? "") || BEFORE_TIME.test(units[k]?.key ?? "")) k += 1;
   return k > i + 1 && TIME.test(units[k]?.key ?? "");
 }
 
@@ -60,10 +62,11 @@ function passive(units, i) {
 }
 
 // Mấy chữ nhỏ đổi nghĩa theo chữ đứng cạnh.
-// starts: chữ này mở đầu câu. ends: ngay sau chữ này là dấu câu hoặc hết câu.
-function inContext(units, i, starts, ends) {
+// starts: chữ này mở đầu câu. comma: ngay trước chữ này là dấu phẩy. ends: ngay sau là dấu câu hoặc hết câu.
+function inContext(units, i, { starts, comma, ends }) {
   const { key } = units[i], prev = units[i - 1]?.key ?? "", next = units[i + 1];
   if (key === "where") return i ? "nơi" : "ở đâu";
+  if (/^(which|who)$/.test(key) && comma) return "mà";
   if (/^results?$/.test(key) && next?.key === "in" && /^(it|that|this|which|to|can|could|may|might|will|would)$/.test(prev)) return "dẫn tới";
   if (key === "first" && ends) return "trước";
   if (key === "too" && ends) return "nữa";
@@ -75,13 +78,14 @@ function inContext(units, i, starts, ends) {
   if (key === "to" && (next.verb || ADVERB.test(next.key) && units[i + 2]?.verb)) return VERB_BEFORE_TO.test(prev) ? "" : "để";
   if (key === "for" && forSomeTime(units, i)) return "trong";
   if (key === "by" && /[a-z]{2}ing$/.test(next.key)) return "bằng cách";
-  if (key === "at" && /^\d/.test(next.key)) return next.key.endsWith("%") ? "ở mức" : "lúc";
+  if (key === "at" && /^\d/.test(next.key)) return next.key.endsWith("%") || units[i + 2]?.key === "usd" ? "ở mức" : "lúc";
   if (key === "of" && (/^\d/.test(next.key) || next.key === "about" || MEASURE.test(prev))) return "";
-  if (key === "last" && /^\d/.test(next.key)) return "vừa qua";
+  if (key === "last" && NUMBER.test(next.key)) return "vừa qua";
+  if (key === "more" && next.key !== "than" && (NUMBER.test(prev) || /^(one|several|a few)$/.test(prev))) return "nữa";
   if (key === "before" && /^\d/.test(next.key)) return "trước";
   if (key === "about") return QUANTITY.test(next.key) && next.key !== "the" || /^(once|twice|half)/.test(next.key) ? "khoảng" : "về";
   if (key === "as" && units.slice(Math.max(0, i - 3), i).some((u) => /\bsame$/.test(u.key))) return "với";
-  if (/^starts?$/.test(key) && THING_NEXT.has(next.key)) return "bật";
+  if (/^starts?$/.test(key) && !ends && THING_NEXT.has(next.key)) return "bật";
   if (BE.has(key) && NOUN_NEXT.has(next.key)) return prev === "where" ? "" : "là";
   return passive(units, i);
 }
@@ -133,7 +137,9 @@ export function unitsOf(text, cuts = []) {
     // Chữ A viết hoa có khi không phải “một”: tên gọi ở giữa câu (server A), hoặc chữ cái của đáp án (A. Use …).
     const letter = form === "A"
       && (/[^.?!:"“\s]\s$/.test(before) || /^[.):]/.test(after) || units[i + 1]?.verb && /^\s+\p{Lu}/u.test(after));
-    u.vi = letter ? "" : CASED[form] ?? inContext(units, i, /^$|[.?!:]\s+$/.test(before), /^\S?\s*$|^[.,;:?!)]/.test(after)) ?? u.vi;
+    u.vi = letter ? "" : CASED[form] ?? inContext(units, i, {
+      starts: /^$|[.?!:]\s+$/.test(before), comma: /,\s+$/.test(before), ends: /^\S?\s*$|^[.,;:?!)]/.test(after),
+    }) ?? u.vi;
   });
   return units;
 }

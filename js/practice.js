@@ -1,6 +1,6 @@
 // Luyện đề: câu theo tuần, sổ câu sai, thi thử có bấm giờ, và bảng xem đã thi được chưa.
 import { WEEKS } from "./data.js";
-import { DOMAINS, PRACTICE, MOCK, questionById } from "./bank.js";
+import { DOMAINS, PRACTICE, PAPERS, questionById } from "./bank.js";
 import { FACTS } from "../data/doc-de.js";
 import * as store from "./store.js";
 import { shuffle, seeded } from "./quiz.js";
@@ -12,21 +12,27 @@ const GOAL = 80; // mốc phần trăm của trang này, để có khoảng dư 
 const FULL = { minutes: 130, extra: 30 };
 const SHORT = { size: 20, minutes: 40, byDomain: [6, 5, 5, 4] };
 const SCOPE = WEEKS.filter((w) => w.learn).length;
-const KIND = { f: `Đề ${MOCK.length} câu`, s: `Đề ngắn ${SHORT.size} câu`, o: "Đề ngoài" };
+const KIND = { f: "Đề số 1", g: "Đề số 2", h: "Đề số 3", s: `Đề ngắn ${SHORT.size} câu`, o: "Đề ngoài" };
+const SAVE_FOR = { f: 23, g: 24, h: 25 }; // tuần nên làm từng đề
+const SIZE = PAPERS.f.length; // cả ba đề như nhau
 
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const percent = (m) => (m.k === "o" ? m.pct : Math.round((sum(m.r) / sum(m.n)) * 100));
 
 /* ---------- Trang chính của phần luyện đề ---------- */
 
+// Đề lạ: đề ngoài, hoặc lần đầu làm một đề trên trang. Làm lại thì nhớ đáp án nên không tính.
+const freshMocks = () => store.mocks().filter((m, i, all) => m.k === "o" || (PAPERS[m.k] && all.findIndex((x) => x.k === m.k) === i));
+
 function readiness() {
   const weeks = WEEKS.filter((w, i) => w.learn && store.ticked(i + 1, store.DONE)).length;
-  const full = store.mocks().filter((m) => m.k === "f").at(-1);
-  const outside = store.mocks().filter((m) => m.k === "o").slice(-2).map(percent);
+  const kinds = Object.keys(PAPERS);
+  const sat = kinds.filter((k) => store.mocks().some((m) => m.k === k)).length;
+  const fresh = freshMocks().slice(-2).map(percent);
   return [
     [weeks === SCOPE, "Đi hết phạm vi đề", `${weeks}/${SCOPE} tuần trong lộ trình`],
-    [full && percent(full) >= GOAL, `Đề ${MOCK.length} câu trên trang này đạt ${GOAL}%`, full ? `Lần gần nhất ${percent(full)}%` : "Để dành tới tuần 23, làm sớm thì phí đề"],
-    [outside.length === 2 && outside.every((p) => p >= GOAL), `Hai đề lạ liên tiếp đạt ${GOAL}%`, outside.length ? outside.map((p) => `${p}%`).join(", ") : "Làm đề từ nguồn khác ở tuần 24 và 25"],
+    [sat === kinds.length, `Làm đủ ba đề ${SIZE} câu trên trang này`, sat ? `Đã làm ${sat}/${kinds.length} đề` : "Để dành tới tuần 23, làm sớm thì phí đề"],
+    [fresh.length === 2 && fresh.every((p) => p >= GOAL), `Hai đề lạ gần nhất đạt ${GOAL}%`, fresh.length ? `${fresh.map((p) => `${p}%`).join(", ")}${fresh.length < 2 ? ", còn thiếu một đề" : ""}` : "Tính cả đề làm lần đầu trên trang này và đề từ nguồn khác"],
   ];
 }
 
@@ -45,7 +51,7 @@ export function practicePage() {
 
     <section class="block">
       <h2>Thi thử</h2>
-      <p>${live ? `Đang làm dở câu ${live.i + 1}/${live.ids.length}, còn ${clock(live.left)}.` : `Đủ ${MOCK.length} câu trong ${FULL.minutes} phút, hoặc đề ngắn ${SHORT.size} câu trong ${SHORT.minutes} phút.`}</p>
+      <p>${live ? `Đang làm dở câu ${live.i + 1}/${live.ids.length}, còn ${clock(live.left)}.` : `Ba đề đủ ${SIZE} câu trong ${FULL.minutes} phút, và đề ngắn ${SHORT.size} câu trong ${SHORT.minutes} phút.`}</p>
       <div class="btns">
         <a class="btn" href="${live ? "#/thi/lam" : "#/thi"}">${live ? "Làm tiếp" : "Vào phòng thi"}</a>
         ${store.lastPaper() ? '<a class="btn quiet" href="#/thi/ket-qua">Xem bài vừa nộp</a>' : ""}
@@ -184,7 +190,9 @@ function shortList() {
 export function examRoom() {
   const live = store.livePaper();
   const seen = studied().length;
-  const tries = store.mocks().filter((m) => m.k === "f").length;
+  const kinds = Object.keys(PAPERS);
+  const lastOf = (k) => store.mocks().filter((m) => m.k === k).at(-1);
+  const next = kinds.find((k) => !lastOf(k)) ?? kinds[0];
   show(`
     <a class="back" href="#/luyen">Luyện đề</a>
     <h1>Phòng thi thử</h1>
@@ -199,9 +207,17 @@ export function examRoom() {
         </div>
       </section>` : `
       <section class="block">
-        <h2>Đề ${MOCK.length} câu, ${FULL.minutes} phút</h2>
-        <p>Chia theo tỉ lệ các mảng của đề thật: ${Object.entries(DOMAINS).map(([d, name]) => `${MOCK.filter((q) => q.d === Number(d)).length} câu ${name.toLowerCase()}`).join(", ")}.</p>
-        <p class="note">${tries ? "Đã làm đề này rồi, nên điểm lần này sẽ cao hơn sức thật." : "Trang chỉ có một đề như vầy. Nên để dành tới tuần 23, làm sớm thì sau này nhớ đáp án."}</p>
+        <h2>Đề ${SIZE} câu, ${FULL.minutes} phút</h2>
+        <p>Chia theo tỉ lệ các mảng của đề thật: ${Object.entries(DOMAINS).map(([d, name]) => `${PAPERS.f.filter((q) => q.d === Number(d)).length} câu ${name.toLowerCase()}`).join(", ")}. Câu của đề số 1 ngắn hơn, đề số 2 và số 3 dài như đề thật.</p>
+        <fieldset class="papers">
+          <legend>Chọn đề</legend>
+          ${kinds.map((k) => {
+            const last = lastOf(k);
+            const side = last ? `Làm ngày ${dayText(last.on)}, đúng ${percent(last)}%` : `Để dành tới tuần ${SAVE_FOR[k]}`;
+            return `<label class="check"><input type="radio" name="paper" value="${k}" ${k === next ? "checked" : ""}> ${KIND[k]} <small>${side}</small></label>`;
+          }).join("")}
+        </fieldset>
+        <p class="note">Đề đã làm rồi thì còn nhớ đáp án, điểm lần sau sẽ cao hơn sức thật.</p>
         <label class="check"><input type="checkbox" id="extra"> Thêm ${FULL.extra} phút, nếu sẽ xin ESL +30</label>
         <div class="btns"><button type="button" class="btn" data-act="full">Bắt đầu tính giờ</button></div>
       </section>
@@ -217,7 +233,10 @@ export function examRoom() {
     location.hash = "#/thi/lam";
   };
   on.acts = {
-    full: () => begin("f", shuffle(MOCK), FULL.minutes + (main.querySelector("#extra").checked ? FULL.extra : 0)),
+    full: () => {
+      const k = main.querySelector('[name="paper"]:checked').value;
+      begin(k, shuffle(PAPERS[k]), FULL.minutes + (main.querySelector("#extra").checked ? FULL.extra : 0));
+    },
     short: () => begin("s", shortList(), SHORT.minutes),
     drop: (el) => {
       if (!sure(el, "Bấm lần nữa để bỏ hẳn")) return;
@@ -365,7 +384,7 @@ export function sitExam() {
   };
   on.keys = (e) => {
     if (view !== "question") return;
-    const at = "12345".indexOf(e.key);
+    const at = "123456".indexOf(e.key);
     if (at >= 0) pick(at);
     else if (e.key === "ArrowRight") next();
     else if (e.key === "ArrowLeft") prev();
@@ -391,7 +410,7 @@ export function examResult() {
   const weakest = Math.max(...known) > low ? share.flatMap((s, i) => (s === low ? DOMAINS[i + 1] : [])) : [];
   show(`
     <a class="back" href="#/luyen">Luyện đề</a>
-    <h1>Kết quả thi thử</h1>
+    <h1>Kết quả ${KIND[paper.k].toLowerCase()}</h1>
     <section class="sheet marks">
       <div><h2>Đúng</h2><p class="red big">${right}</p></div>
       <div>

@@ -405,7 +405,7 @@ function building(game) {
 const ROUNDS = 3;
 const SLIPS = 4; // chạm nhầm ngần này lần thì mở đáp án
 
-// Câu đã làm rồi, chưa đủ thì thêm câu của các buổi đầu. Không đụng tới đề thi thử, để dành cho tuần 23.
+// Câu đã làm rồi, chưa đủ thì thêm câu của các buổi đầu. Không đụng tới đề thi thử, để dành cho mấy tuần cuối.
 function readings() {
   const done = [...LESSONS.filter((l) => store.examState(l.n) !== undefined).map((l) => l.q), ...PRACTICE.filter((q) => store.quizState(q.id) !== undefined)];
   const first = LESSONS.map((l) => l.q).filter((q) => !done.includes(q)).slice(0, Math.max(0, ROUNDS * 2 - done.length));

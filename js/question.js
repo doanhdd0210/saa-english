@@ -5,7 +5,7 @@ import { english, glossChip } from "./english.js";
 
 const pickedBy = (e, letters) => {
   if (e.key.length !== 1) return -1;
-  const num = "12345".slice(0, letters.length).indexOf(e.key);
+  const num = "123456".slice(0, letters.length).indexOf(e.key);
   return num >= 0 ? num : letters.indexOf(e.key.toLowerCase());
 };
 
@@ -41,7 +41,7 @@ export function quickPick({ page, head, options, answer, english = true, explain
   draw();
   on.acts = { pick: (el) => pick(el.dataset.id), next: () => picked && onNext() };
   on.keys = (e) => {
-    const at = pickedBy(e, "abcde".slice(0, options.length));
+    const at = pickedBy(e, "abcdef".slice(0, options.length));
     if (!picked && at >= 0) pick(options[at].id);
     else if (e.key === "Enter" && picked && !onControl()) onNext();
   };
@@ -171,7 +171,7 @@ export function askQuestion(q, mount, { after, more = "", onCheck, onNext }) {
     next: () => onNext(isRight(q, picks)),
   };
   on.keys = (e) => {
-    const at = pickedBy(e, "abcde");
+    const at = pickedBy(e, "abcdef".slice(0, options.length));
     if (at >= 0) pick(at);
     else if (e.key === "Enter" && (!onControl() || onControl().matches(".opt"))) {
       if (done) onNext(isRight(q, picks));

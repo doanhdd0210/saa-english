@@ -388,7 +388,7 @@ export default [
     goal: "Biết mình đang yếu mảng nào khi còn ba tuần để vá.",
     links: [["#/thi", "Vào phòng thi"]],
     todo: [
-      "Làm đề 65 câu trên trang này, ngồi đủ 130 phút, không tra gì.",
+      "Làm đề số 1 trên trang này, ngồi đủ 130 phút, không tra gì.",
       "Làm bộ 20 câu miễn phí của AWS trên Skill Builder (Official Practice Question Set).",
       "Ghi lại mảng thấp điểm nhất để tuần sau học lại.",
       "Muốn xin thêm 30 phút vì tiếng Anh không phải tiếng mẹ đẻ (ESL +30) thì gửi yêu cầu trước khi đăng ký thi.",
@@ -397,21 +397,22 @@ export default [
   {
     title: "Vá chỗ yếu",
     goal: "Mỗi câu sai phải biến thành một câu giải thích được.",
-    links: [["#/luyen/sai", "Mở sổ câu sai"], ["#/luyen", "Ghi điểm đề ngoài"]],
+    links: [["#/luyen/sai", "Mở sổ câu sai"], ["#/thi", "Vào phòng thi"]],
     todo: [
-      "Đọc lại từng câu sai của đề thi thử, viết một dòng vì sao mình chọn nhầm.",
+      "Đọc lại từng câu sai của đề số 1, viết một dòng vì sao mình chọn nhầm.",
       "Học lại hai tuần có nhiều câu sai nhất.",
-      "Làm một đề 65 câu lạ từ nguồn khác, ngồi đủ giờ.",
+      "Làm đề số 2 trên trang này, ngồi đủ 130 phút. Câu của đề này dài như đề thật.",
     ],
   },
   {
-    title: "Thi thử lần 2, chốt ngày thi",
+    title: "Thi thử lần cuối, chốt ngày thi",
     goal: "Quyết định bằng điểm, không bằng cảm giác.",
-    links: [["#/luyen", "Ghi điểm đề ngoài"]],
+    links: [["#/thi", "Vào phòng thi"], ["#/luyen", "Xem đã thi được chưa"]],
     todo: [
-      "Làm thêm một đề lạ nữa, đúng 130 phút, ghi điểm vào trang Luyện đề.",
+      "Làm đề số 3 trên trang này, đúng 130 phút, không tra gì.",
       "Hai đề lạ gần nhất đều từ 80% trở lên thì thi. Chưa tới thì dời ngày.",
       "Lịch thi đổi được tới 24 giờ trước giờ thi, tối đa hai lần.",
+      "Còn thời gian thì làm thêm một đề từ nguồn khác để quen giọng văn khác, ghi điểm vào trang Luyện đề.",
     ],
   },
   {
